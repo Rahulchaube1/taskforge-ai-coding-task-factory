@@ -220,9 +220,7 @@ def _apply_option_mutex_requires(worktree: Path) -> None:
         options = [p for p in params if isinstance(p, Option)]
 
         def _is_explicit(param: Parameter) -> bool:
-            if not param.name:
-                return False
-            return ctx.get_parameter_source(param.name) in explicit_sources
+            return bool(param.name) and ctx.get_parameter_source(param.name) in explicit_sources
 
         def _is_satisfied(req_name: str) -> bool:
             src = ctx.get_parameter_source(req_name)
@@ -668,8 +666,6 @@ def _apply_group_command_aliases(worktree: Path) -> None:
             return self._aliases[cmd_name]
         if ctx.token_normalize_func is not None:
             norm = ctx.token_normalize_func(cmd_name)
-            if norm in self._aliases:
-                return self._aliases[norm]
             for alias, canonical in self._aliases.items():
                 if ctx.token_normalize_func(alias) == norm:
                     return canonical
@@ -812,7 +808,7 @@ def _apply_group_command_aliases(worktree: Path) -> None:
             norm_name = ctx.token_normalize_func(cmd_name)
             canonical_norm = self.resolve_alias(ctx, norm_name)
             cmd = self.get_command(ctx, canonical_norm)
-            cmd_name = canonical_norm if cmd is not None else norm_name
+            cmd_name = canonical_norm
 
         # If we don't find the command we want to show an error message
         # to the user that it was not provided.  However, there is
@@ -833,9 +829,6 @@ def _apply_group_command_aliases(worktree: Path) -> None:
             for alias in self.get_aliases(cmd_name):
                 if alias not in names:
                     names.append(alias)
-        for alias in self._aliases:
-            if alias not in names:
-                names.append(alias)
         return names""",
     )
 

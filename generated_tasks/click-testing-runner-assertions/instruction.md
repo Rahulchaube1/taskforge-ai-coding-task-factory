@@ -26,7 +26,7 @@ argv: tuple[str, ...] = ()
 ```
 
 Store `self.duration_ms: float` and `self.argv: tuple[str, ...]`.
-In `CliRunner.invoke(...)`, measure wall-clock execution duration using `time.perf_counter()` (lazy-imported or imported safely — note `click.testing` is not imported at top-level `import click`, so check `test_imports.py`!) and populate `duration_ms >= 0.0` and `argv=tuple(normalized_args)`.
+In `CliRunner.invoke(...)`, measure wall-clock execution duration using `time.perf_counter()` (using a lazy local import to preserve Click's import-guard invariants) and populate `duration_ms >= 0.0` and `argv=tuple(normalized_args)`.
 
 Add the following properties and methods to `Result`:
 

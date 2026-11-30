@@ -1,7 +1,7 @@
 FROM python:3.12.10-slim
 
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends git=1:2.* ca-certificates \
+    && apt-get install -y --no-install-recommends git=1:2.* ca-certificates less \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app

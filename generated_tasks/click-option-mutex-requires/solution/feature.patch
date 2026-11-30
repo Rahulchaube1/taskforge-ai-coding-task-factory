@@ -1,5 +1,5 @@
 diff --git a/src/click/core.py b/src/click/core.py
-index e4b6b57..8b962d2 100644
+index e4b6b57..e377c1d 100644
 --- a/src/click/core.py
 +++ b/src/click/core.py
 @@ -1384,6 +1384,9 @@ class Command:
@@ -12,7 +12,7 @@ index e4b6b57..8b962d2 100644
          if args and not ctx.allow_extra_args and not ctx.resilient_parsing:
              ctx.fail(
                  ngettext(
-@@ -1397,6 +1400,77 @@ class Command:
+@@ -1397,6 +1400,75 @@ class Command:
          ctx._opt_prefixes.update(parser._opt_prefixes)
          return args
  
@@ -30,9 +30,7 @@ index e4b6b57..8b962d2 100644
 +        options = [p for p in params if isinstance(p, Option)]
 +
 +        def _is_explicit(param: Parameter) -> bool:
-+            if not param.name:
-+                return False
-+            return ctx.get_parameter_source(param.name) in explicit_sources
++            return bool(param.name) and ctx.get_parameter_source(param.name) in explicit_sources
 +
 +        def _is_satisfied(req_name: str) -> bool:
 +            src = ctx.get_parameter_source(req_name)
@@ -90,7 +88,7 @@ index e4b6b57..8b962d2 100644
      def invoke(self, ctx: Context) -> t.Any:
          """Given a context, this invokes the attached callback (if it exists)
          in the right way.
-@@ -2999,6 +3073,8 @@ class Option(Parameter):
+@@ -2999,6 +3071,8 @@ class Option(Parameter):
          show_choices: bool = True,
          show_envvar: bool = False,
          deprecated: bool | str = False,
@@ -99,7 +97,7 @@ index e4b6b57..8b962d2 100644
          **attrs: t.Any,
      ) -> None:
          super().__init__(
-@@ -3054,6 +3130,34 @@ class Option(Parameter):
+@@ -3054,6 +3128,34 @@ class Option(Parameter):
          self.show_choices = show_choices
          self.show_envvar = show_envvar
  
@@ -134,7 +132,7 @@ index e4b6b57..8b962d2 100644
          # Phase 5: validate. Raises on illegal kwarg combinations.
          self._validate(prompt, deprecated)
  
-@@ -3217,6 +3321,10 @@ class Option(Parameter):
+@@ -3217,6 +3319,10 @@ class Option(Parameter):
              count=self.count,
              hidden=self.hidden,
          )
@@ -145,7 +143,7 @@ index e4b6b57..8b962d2 100644
          return info_dict
  
      def get_default(
-@@ -3413,6 +3521,10 @@ class Option(Parameter):
+@@ -3413,6 +3519,10 @@ class Option(Parameter):
              extra_items.append(extra["range"])
          if "required" in extra:
              extra_items.append(_(extra["required"]))
@@ -156,7 +154,7 @@ index e4b6b57..8b962d2 100644
  
          if extra_items:
              extra_str = "; ".join(extra_items)
-@@ -3501,6 +3613,21 @@ class Option(Parameter):
+@@ -3501,6 +3611,21 @@ class Option(Parameter):
          if self.required:
              extra["required"] = "required"
  

@@ -154,8 +154,41 @@ def test_developer_workbench_renders_real_generated_tasks_and_probes():
     )
     assert "click-option-mutex-requires" in html
     assert "solution/feature.patch" in html
-    assert "/api/run-lint" in html
-    assert "/api/run-probes" in html
+    assert "/api/stream?action=" in html
+    assert "EventSource" in html
+
+
+def test_deep_anti_leakage_catches_verbatim_patch_leak_and_runtime_installs(tmp_path):
+    tdir = tmp_path / "leaky-task"
+    (tdir / "solution").mkdir(parents=True)
+    (tdir / "tests").mkdir(parents=True)
+    (tdir / "environment").mkdir(parents=True)
+    (tdir / "solution" / "feature.patch").write_text(
+        "+def secret_helper(x, y):\n"
+        "+    total = x * 42 + y * 17\n"
+        "+    adjusted = total + (x - y) * 3\n"
+        "+    if adjusted > 99999:\n"
+        "+        raise ValueError('overflow in secret_helper')\n"
+        "+    return adjusted * 2 + 1\n",
+        encoding="utf-8",
+    )
+    (tdir / "instruction.md").write_text(
+        "# Spec\n"
+        "def secret_helper(x, y):\n"
+        "    total = x * 42 + y * 17\n"
+        "    adjusted = total + (x - y) * 3\n"
+        "    if adjusted > 99999:\n"
+        "        raise ValueError('overflow in secret_helper')\n"
+        "    return adjusted * 2 + 1\n",
+        encoding="utf-8",
+    )
+    (tdir / "tests" / "test.sh").write_text("#!/bin/bash\npip install foo\n", encoding="utf-8")
+    (tdir / "environment" / "Dockerfile").write_text("FROM python:3.12\n", encoding="utf-8")
+
+    clean, notes = audit_anti_leakage(tdir)
+    assert clean is False
+    assert any("Verbatim solution code leak" in n for n in notes)
+    assert any("pip install" in n for n in notes)
 
 
 @pytest.mark.skipif(not CLICK_REPO.exists(), reason="Local Click baseline clone not present")

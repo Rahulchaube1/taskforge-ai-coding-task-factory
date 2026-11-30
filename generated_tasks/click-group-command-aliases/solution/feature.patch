@@ -1,5 +1,5 @@
 diff --git a/src/click/core.py b/src/click/core.py
-index e4b6b57..87ccaf2 100644
+index e4b6b57..cb6c9bf 100644
 --- a/src/click/core.py
 +++ b/src/click/core.py
 @@ -1749,6 +1749,10 @@ class Group(Command):
@@ -13,7 +13,7 @@ index e4b6b57..87ccaf2 100644
  
          if no_args_is_help is None:
              no_args_is_help = not invoke_without_command
-@@ -1798,17 +1802,81 @@ class Group(Command):
+@@ -1798,17 +1802,79 @@ class Group(Command):
                  commands[name] = command.to_info_dict(sub_ctx)
  
          info_dict.update(commands=commands, chain=self.chain)
@@ -84,8 +84,6 @@ index e4b6b57..87ccaf2 100644
 +            return self._aliases[cmd_name]
 +        if ctx.token_normalize_func is not None:
 +            norm = ctx.token_normalize_func(cmd_name)
-+            if norm in self._aliases:
-+                return self._aliases[norm]
 +            for alias, canonical in self._aliases.items():
 +                if ctx.token_normalize_func(alias) == norm:
 +                    return canonical
@@ -97,7 +95,7 @@ index e4b6b57..87ccaf2 100644
  
      @t.overload
      def command(self, __func: t.Callable[..., t.Any]) -> Command: ...
-@@ -1846,12 +1914,14 @@ class Group(Command):
+@@ -1846,12 +1912,14 @@ class Group(Command):
              (func,) = args
              args = ()
  
@@ -113,7 +111,7 @@ index e4b6b57..87ccaf2 100644
              return cmd
  
          if func is not None:
-@@ -1895,6 +1965,8 @@ class Group(Command):
+@@ -1895,6 +1963,8 @@ class Group(Command):
              (func,) = args
              args = ()
  
@@ -122,7 +120,7 @@ index e4b6b57..87ccaf2 100644
          if self.group_class is not None and kwargs.get("cls") is None:
              if self.group_class is type:
                  kwargs["cls"] = type(self)
-@@ -1903,7 +1975,7 @@ class Group(Command):
+@@ -1903,7 +1973,7 @@ class Group(Command):
  
          def decorator(f: t.Callable[..., t.Any]) -> Group:
              cmd: Group = group(*args, **kwargs)(f)
@@ -131,7 +129,7 @@ index e4b6b57..87ccaf2 100644
              return cmd
  
          if func is not None:
-@@ -1960,7 +2032,13 @@ class Group(Command):
+@@ -1960,7 +2030,13 @@ class Group(Command):
          """Given a context and a command name, this returns a :class:`Command`
          object if it exists or returns ``None``.
          """
@@ -146,7 +144,7 @@ index e4b6b57..87ccaf2 100644
  
      def list_commands(self, ctx: Context) -> list[str]:
          """Returns a list of subcommand names in the order they should appear."""
-@@ -1992,12 +2070,22 @@ class Group(Command):
+@@ -1992,12 +2068,22 @@ class Group(Command):
  
          # allow for 3 times the default spacing
          if len(commands):
@@ -172,7 +170,7 @@ index e4b6b57..87ccaf2 100644
  
              if rows:
                  with formatter.section(_("Commands")):
-@@ -2090,14 +2178,19 @@ class Group(Command):
+@@ -2090,14 +2176,19 @@ class Group(Command):
      ) -> tuple[str | None, Command | None, list[str]]:
          cmd_name = make_str(args[0])
  
@@ -192,11 +190,11 @@ index e4b6b57..87ccaf2 100644
 +            norm_name = ctx.token_normalize_func(cmd_name)
 +            canonical_norm = self.resolve_alias(ctx, norm_name)
 +            cmd = self.get_command(ctx, canonical_norm)
-+            cmd_name = canonical_norm if cmd is not None else norm_name
++            cmd_name = canonical_norm
  
          # If we don't find the command we want to show an error message
          # to the user that it was not provided.  However, there is
-@@ -2108,9 +2201,21 @@ class Group(Command):
+@@ -2108,9 +2199,18 @@ class Group(Command):
          if cmd is None and not ctx.resilient_parsing:
              if _split_opt(cmd_name)[0]:
                  self.parse_args(ctx, args)
@@ -211,15 +209,12 @@ index e4b6b57..87ccaf2 100644
 +            for alias in self.get_aliases(cmd_name):
 +                if alias not in names:
 +                    names.append(alias)
-+        for alias in self._aliases:
-+            if alias not in names:
-+                names.append(alias)
 +        return names
 +
      def shell_complete(self, ctx: Context, incomplete: str) -> list[CompletionItem]:
          """Return a list of completions for the incomplete value. Looks
          at the names of options, subcommands, and chained
-@@ -2127,6 +2232,18 @@ class Group(Command):
+@@ -2127,6 +2227,18 @@ class Group(Command):
              CompletionItem(name, help=command.get_short_help_str())
              for name, command in _complete_visible_commands(ctx, incomplete)
          ]
@@ -238,7 +233,7 @@ index e4b6b57..87ccaf2 100644
          results.extend(super().shell_complete(ctx, incomplete))
          return results
  
-@@ -2187,6 +2304,24 @@ class CommandCollection(Group):
+@@ -2187,6 +2299,24 @@ class CommandCollection(Group):
  
          return None
  

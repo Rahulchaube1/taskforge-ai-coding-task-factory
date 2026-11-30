@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+import time
 from pathlib import Path
 
 from rich.console import Console
@@ -107,7 +108,9 @@ def run_pipeline(
 
     # Stage 1: AST & Dependency Graph Analysis
     console.print(f"[bold]Stage 1/6:[/bold] Analyzing repository AST at [cyan]{repo_path}[/cyan]...")
+    t_s1 = time.perf_counter()
     profile = analyze_repository(repo_path, repo_url=repo_url)
+    ast_analysis_ms = round((time.perf_counter() - t_s1) * 1000.0, 2)
     console.print(
         f"  ✓ Profiled [bold]{profile.repo_name}[/bold] @ [green]{profile.base_commit[:12]}[/green] "
         f"(tag={profile.git_tag}) | {len(profile.modules)} modules, {profile.total_loc:,} LOC, "
@@ -119,12 +122,14 @@ def run_pipeline(
     console.print(
         f"[bold]Stage 2/6:[/bold] Discovering novel features (backend=[magenta]{backend.mode}[/magenta])..."
     )
+    t_s2 = time.perf_counter()
     if backend.is_live_llm:
         accepted, rejected = autonomous_discover_candidates(
             profile, backend, count=max_tasks
         )
     else:
         accepted, rejected = discover_features(profile, max_tasks=max_tasks, backend=backend)
+    discovery_ms = round((time.perf_counter() - t_s2) * 1000.0, 2)
 
     if only_tasks:
         wanted = set(only_tasks)
@@ -143,22 +148,35 @@ def run_pipeline(
     probe_results: list[dict] = []
 
     for idx, cand in enumerate(accepted, start=1):
+        stage_timings: dict[str, float] = {
+            "ast_analysis_ms": ast_analysis_ms,
+            "discovery_ms": discovery_ms,
+        }
         console.print(
             f"\n[bold cyan][{idx}/{len(accepted)}] Processing {cand.task_id}[/bold cyan] ({cand.subsystem})"
         )
         console.print("  [bold]Stage 3/6:[/bold] Synthesizing black-box spec, reference patch, and independent tests...")
+        t_s3 = time.perf_counter()
         if backend.is_live_llm:
             artifact, trace = autonomous_synthesize_task(cand, profile, backend)
             patch_stats = artifact.patch_stats
             f2p = artifact.fail_to_pass
             p2p = artifact.pass_to_pass
+            stage_timings["synthesis_ms"] = round((time.perf_counter() - t_s3) * 1000.0, 2)
             console.print(
                 f"    ✓ Autonomous LLM synthesis succeeded ({len(trace.repairs)} closed-loop repair steps)"
             )
         else:
+            t_spec = time.perf_counter()
             instr_md = build_instruction_md(cand, profile)
+            stage_timings["spec_ms"] = round((time.perf_counter() - t_spec) * 1000.0, 2)
+            t_patch = time.perf_counter()
             patch_diff, patch_stats = synthesize_patch(cand, profile, backend=backend)
+            stage_timings["patch_ms"] = round((time.perf_counter() - t_patch) * 1000.0, 2)
+            t_test = time.perf_counter()
             test_code, f2p, p2p = synthesize_tests(cand, profile, backend=backend)
+            stage_timings["tests_ms"] = round((time.perf_counter() - t_test) * 1000.0, 2)
+            stage_timings["synthesis_ms"] = round((time.perf_counter() - t_s3) * 1000.0, 2)
             artifact = SynthesizedArtifact(
                 candidate=cand,
                 instruction_md=instr_md,
@@ -170,14 +188,18 @@ def run_pipeline(
             )
 
         console.print("  [bold]Stage 4/6:[/bold] Packaging Harbor v0.25.x task bundle...")
+        t_s4 = time.perf_counter()
         task_dir = package_harbor_task(artifact, profile, output_dir)
+        stage_timings["packaging_ms"] = round((time.perf_counter() - t_s4) * 1000.0, 2)
         console.print(
             f"    ✓ Packaged {task_dir.name} (+{patch_stats['lines_added']}/-{patch_stats['lines_removed']} lines, "
             f"{len(f2p)} F2P tests, {len(p2p)} P2P regression suites)"
         )
 
         console.print("  [bold]Stage 5/6:[/bold] Running Harbor lint, Docker nop/oracle matrix & AST mutation testing...")
+        t_lint = time.perf_counter()
         lint_clean, lint_findings = run_harbor_lint(task_dir)
+        stage_timings["lint_ms"] = round((time.perf_counter() - t_lint) * 1000.0, 2)
         lint_tag = "[green]CLEAN[/green]" if lint_clean else f"[red]{len(lint_findings)} findings[/red]"
         console.print(f"    • harbor lint: {lint_tag}")
         for finding in lint_findings:
@@ -193,6 +215,8 @@ def run_pipeline(
                 fut_ora = pool.submit(run_harbor_trial, task_dir, "oracle", jobs_dir)
                 nop_res = fut_nop.result()
                 ora_res = fut_ora.result()
+            stage_timings["docker_nop_ms"] = round(nop_res.duration_sec * 1000.0, 2)
+            stage_timings["docker_oracle_ms"] = round(ora_res.duration_sec * 1000.0, 2)
             console.print(
                 f"    • harbor nop:    reward={nop_res.reward} "
                 f"(feature={nop_res.feature_passed}/{nop_res.feature_total}, "
@@ -208,7 +232,9 @@ def run_pipeline(
 
         mut_report = None
         if run_mutation:
+            t_mut = time.perf_counter()
             mut_report = run_mutation_testing(task_dir, profile, max_mutants=max_mutants)
+            stage_timings["mutation_ms"] = round((time.perf_counter() - t_mut) * 1000.0, 2)
             console.print(
                 f"    • AST mutation:  [magenta]{mut_report.killed_mutants}/{mut_report.total_mutants} killed "
                 f"({mut_report.kill_rate:.1f}%)[/magenta]"
@@ -246,8 +272,12 @@ def run_pipeline(
                                 json.dumps(h_f2p, indent=2) + "\n", encoding="utf-8"
                             )
                             f2p = h_f2p
+                            t_mut2 = time.perf_counter()
                             mut_report = run_mutation_testing(
                                 task_dir, profile, max_mutants=max_mutants
+                            )
+                            stage_timings["mutation_ms"] = round(
+                                (time.perf_counter() - t_mut2) * 1000.0, 2
                             )
                             console.print(
                                 f"    • Post-hardening AST mutation: [magenta]{mut_report.killed_mutants}/"
@@ -257,7 +287,9 @@ def run_pipeline(
                     console.print(f"    • [yellow]Hardening pass skipped ({exc})[/yellow]")
 
         if run_probes:
+            t_prb = time.perf_counter()
             pr = run_adversarial_probes(task_dir, profile)
+            stage_timings["probes_ms"] = round((time.perf_counter() - t_prb) * 1000.0, 2)
             probe_results.append(pr.model_dump())
             console.print(
                 f"    • 5-Way Probes:  sabotage={pr.sabotage_reward} ({pr.sabotage_probe_passed}) | "
@@ -294,6 +326,7 @@ def run_pipeline(
                 oracle_trial=ora_res,
                 mutation_report=mut_report,
                 quality_gate=qgate,
+                stage_timings_ms=stage_timings,
             )
         )
 
@@ -320,8 +353,22 @@ def run_pipeline(
             final_certs = certificates
 
     if probe_results:
-        (evidence_dir / "adversarial_probes.json").write_text(
-            json.dumps(probe_results, indent=2) + "\n", encoding="utf-8"
+        probes_path = evidence_dir / "adversarial_probes.json"
+        final_probes = probe_results
+        if only_tasks and probes_path.exists():
+            try:
+                prev_probes = json.loads(probes_path.read_text(encoding="utf-8"))
+                by_id = {p["task_id"]: p for p in probe_results}
+                merged_p = [by_id.get(p["task_id"], p) for p in prev_probes]
+                seen_p = {p["task_id"] for p in merged_p}
+                for p in probe_results:
+                    if p["task_id"] not in seen_p:
+                        merged_p.append(p)
+                final_probes = merged_p
+            except Exception:
+                final_probes = probe_results
+        probes_path.write_text(
+            json.dumps(final_probes, indent=2) + "\n", encoding="utf-8"
         )
 
     summary = PipelineRunSummary(

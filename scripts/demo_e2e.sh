@@ -19,13 +19,14 @@ git -C "$REPO_DIR" checkout --quiet "$BASELINE_COMMIT"
 echo "=== [2/4] Running TaskForge AI Pipeline Unit Tests ==="
 pytest tests/
 
-echo "=== [3/4] Running Full 6-Stage TaskForge AI Factory (6 Tasks + Harbor Docker + Mutation) ==="
+echo "=== [3/4] Running Full 6-Stage TaskForge AI Factory (6 Tasks + Harbor Docker + 5-Way Probes + AST Mutation) ==="
 taskforge run-all \
   --repo "$REPO_DIR" \
   --output-dir ./generated_tasks \
   --evidence-dir ./validation_evidence \
   --max-tasks 6 \
-  --max-mutants 16
+  --max-mutants 16 \
+  --with-probes
 
 echo "=== [4/4] Done! Inspect outputs ==="
 echo "  Generated Harbor Tasks: ./generated_tasks/"

@@ -82,11 +82,14 @@ def main() -> int:
         feat_total = expected_feat_total
         feat_failed = expected_feat_total
 
-    # 2. Run existing Click regression test suite (pass_to_pass + full suite)
+    # 2. Run the ENTIRE Click upstream regression suite (/app/tests) so zero
+    #    regressions anywhere in the repository can ever bypass the verifier.
     reg_xml = logs_dir / "regression_junit.xml"
-    reg_targets = [str(app_dir / t) for t in p2p_manifest if (app_dir / t).exists()]
-    if not reg_targets:
-        reg_targets = [str(app_dir / "tests")]
+    full_tests_dir = app_dir / "tests"
+    if full_tests_dir.is_dir():
+        reg_targets = [str(full_tests_dir)]
+    else:
+        reg_targets = [str(app_dir / t) for t in p2p_manifest if (app_dir / t).exists()]
 
     reg_proc = subprocess.run(
         [
@@ -191,7 +194,7 @@ def _agent_dockerfile(profile: RepoProfile) -> str:
     return f"""FROM python:3.12.10-slim
 
 RUN apt-get update \\
-    && apt-get install -y --no-install-recommends git=1:2.* ca-certificates \\
+    && apt-get install -y --no-install-recommends git=1:2.* ca-certificates less \\
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
@@ -204,7 +207,7 @@ def _verifier_dockerfile(profile: RepoProfile) -> str:
     return f"""FROM python:3.12.10-slim
 
 RUN apt-get update \\
-    && apt-get install -y --no-install-recommends git=1:2.* ca-certificates \\
+    && apt-get install -y --no-install-recommends git=1:2.* ca-certificates less \\
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app

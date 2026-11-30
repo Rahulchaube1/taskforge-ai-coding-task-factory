@@ -146,6 +146,7 @@ class TaskCertificate(BaseModel):
     oracle_trial: HarborTrialResult | None = None
     mutation_report: MutationReport | None = None
     quality_gate: QualityGateResult | None = None
+    stage_timings_ms: dict[str, float] = Field(default_factory=dict)
     generated_at: str = Field(
         default_factory=lambda: datetime.now(timezone.utc).isoformat()
     )

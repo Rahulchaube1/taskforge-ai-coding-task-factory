@@ -666,14 +666,14 @@ def test_fuzzy_no_such_command_suggests_aliases():
     def cli():
         pass
 
-    @cli.command("status", aliases=["stat"])
-    def status_cmd():
+    @cli.command("remove", aliases=["rmx"])
+    def remove_cmd():
         pass
 
     runner = CliRunner()
-    res = runner.invoke(cli, ["stta"])
+    res = runner.invoke(cli, ["rmz"])
     assert res.exit_code == 2
-    assert "stat" in res.output
+    assert "rmx" in res.output
 
 
 def test_chained_group_works_with_aliases():

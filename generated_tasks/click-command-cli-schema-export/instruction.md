@@ -42,24 +42,24 @@ def to_cli_schema(
 - If `max_depth is not None and max_depth < 0`, raise `ValueError`.
 
 #### Command Schema Structure
-```python
+```json
 {
-    "schema_version": "1.0",
-    "kind": "command",  # "group" for Group instances
-    "name": self.name,
-    "help": self.help,
-    "short_help": self.get_short_help_str(),
-    "epilog": self.epilog,
-    "deprecated": self.deprecated,
-    "hidden": self.hidden,
-    "options": [...],
-    "arguments": [...],
+  "schema_version": "1.0",
+  "kind": "command",
+  "name": "<command name>",
+  "help": "<full help text or null>",
+  "short_help": "<short help string>",
+  "epilog": "<epilog text or null>",
+  "deprecated": false,
+  "hidden": false,
+  "options": [],
+  "arguments": []
 }
 ```
-- For `Group`, `"kind"` is `"group"`, plus `"chain": self.chain` and `"subcommands": dict[str, dict[str, t.Any]]`.
+- For `Group`, `"kind"` is `"group"`, plus `"chain"` (boolean) and `"subcommands"` (`dict[str, dict[str, t.Any]]`).
 - Subcommand traversal rules for `Group`:
-  - Iterate `self.list_commands(ctx)` in order.
-  - Skip commands where `cmd.hidden` is `True` unless `include_hidden=True`.
+  - Iterate `list_commands(ctx)` in order.
+  - Skip hidden subcommands unless `include_hidden=True`.
   - Respect `max_depth`:
     - `max_depth == 0`: `"subcommands"` is `{}` (do not expand children).
     - `max_depth > 0`: recurse with `max_depth=max_depth - 1`.
@@ -68,7 +68,7 @@ def to_cli_schema(
 
 #### Options & Arguments Entries
 - Skip hidden options when `include_hidden=False`.
-- Skip Click's auto-generated help option (`param.name == "_click_default_help"`)? **Include** user-declared options and exclude only hidden options when `include_hidden=False`; wait: exclude `_click_default_help` so schemas reflect the command's actual business interface cleanly!
+- Exclude Click's internal auto-generated help option (`_click_default_help`) so exported schemas capture the command's user-declared interface cleanly.
 - Each option dict contains:
   - `"name"`: `param.name`
   - `"opts"`: `list(param.opts)`

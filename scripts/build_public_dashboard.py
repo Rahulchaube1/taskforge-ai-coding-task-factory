@@ -10,7 +10,7 @@ from urllib.request import urlopen
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "dashboard"
 REPOSITORY = "Rahulchaube1/taskforge-ai-coding-task-factory"
-REVISION = "e31719202c0e210f0a53fbeb32e9db885caf3745"
+REVISION = "23f755db79ffc978554e283af4dcffddbde6b66b"
 SOURCE = f"https://github.com/{REPOSITORY}/tree/{REVISION}"
 PACKAGE_FILES = (
     "instruction.md", "task.toml", "environment/Dockerfile",
@@ -57,12 +57,29 @@ def public_summary(raw):
     return result
 
 
+def _safe_public_value(val):
+    if isinstance(val, (int, float, bool)):
+        return val
+    if isinstance(val, str):
+        if "/home/" in val or "/tmp/" in val or val.startswith("/"):
+            return None
+        return val
+    if isinstance(val, list) and all(isinstance(x, (str, int, float, bool)) for x in val):
+        return val
+    return None
+
+
 def public_spans(spans):
     result = []
     for span in spans:
         item = fields(span, "id parent name kind start_ms duration_ms status")
         for key in ("inputs", "outputs", "scores"):
-            item[key] = {k: v for k, v in span[key].items() if isinstance(v, (int, float))}
+            cleaned = {}
+            for k, v in span[key].items():
+                sv = _safe_public_value(v)
+                if sv is not None:
+                    cleaned[k] = sv
+            item[key] = cleaned
         result.append(item)
     return result
 

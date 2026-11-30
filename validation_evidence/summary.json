@@ -1,0 +1,3211 @@
+{
+  "pipeline_version": "1.0.0",
+  "repo_profile": {
+    "repo_name": "pallets/click",
+    "repo_url": "https://github.com/pallets/click",
+    "local_path": "/home/antigravity/click-upstream",
+    "base_commit": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+    "git_tag": "8.5.1",
+    "license_id": "BSD-3-Clause",
+    "python_requires": ">=3.10",
+    "modules": [
+      {
+        "module_name": "click",
+        "rel_path": "src/click/__init__.py",
+        "line_count": 144,
+        "classes": [],
+        "functions": [
+          "__getattr__"
+        ],
+        "methods_by_class": {},
+        "internal_imports": [
+          "click.core",
+          "click.decorators",
+          "click.exceptions",
+          "click.formatting",
+          "click.globals",
+          "click.parser",
+          "click.termui",
+          "click.types",
+          "click.utils"
+        ],
+        "external_imports": [
+          "__future__",
+          "importlib",
+          "warnings"
+        ],
+        "class_bases": {}
+      },
+      {
+        "module_name": "click._compat",
+        "rel_path": "src/click/_compat.py",
+        "line_count": 590,
+        "classes": [
+          "_NonClosingTextIOWrapper",
+          "_FixupStream",
+          "_AtomicFile"
+        ],
+        "functions": [
+          "_make_text_stream",
+          "is_ascii_encoding",
+          "get_best_encoding",
+          "_is_binary_reader",
+          "_is_binary_writer",
+          "_find_binary_reader",
+          "_find_binary_writer",
+          "_stream_is_misconfigured",
+          "_is_compat_stream_attr",
+          "_is_compatible_text_stream",
+          "_force_correct_text_stream",
+          "_force_correct_text_reader",
+          "_force_correct_text_writer",
+          "get_binary_stdin",
+          "get_binary_stdout",
+          "get_binary_stderr",
+          "get_text_stdin",
+          "get_text_stdout",
+          "get_text_stderr",
+          "_wrap_io_open",
+          "open_stream",
+          "strip_ansi",
+          "_is_jupyter_kernel_output",
+          "should_strip_ansi",
+          "term_len",
+          "isatty",
+          "_make_cached_stream_func"
+        ],
+        "methods_by_class": {
+          "_NonClosingTextIOWrapper": [
+            "__init__",
+            "__del__",
+            "isatty"
+          ],
+          "_FixupStream": [
+            "__init__",
+            "__getattr__",
+            "read1",
+            "readable",
+            "writable",
+            "seekable"
+          ],
+          "_AtomicFile": [
+            "__init__",
+            "name",
+            "close",
+            "__getattr__",
+            "__enter__",
+            "__exit__",
+            "__repr__"
+          ]
+        },
+        "internal_imports": [
+          "click._winconsole"
+        ],
+        "external_imports": [
+          "__future__",
+          "codecs",
+          "collections",
+          "errno",
+          "io",
+          "locale",
+          "os",
+          "random",
+          "re",
+          "sys",
+          "types",
+          "typing",
+          "weakref"
+        ],
+        "class_bases": {
+          "_NonClosingTextIOWrapper": [
+            "io.TextIOWrapper"
+          ],
+          "_FixupStream": [],
+          "_AtomicFile": []
+        }
+      },
+      {
+        "module_name": "click._termui_impl",
+        "rel_path": "src/click/_termui_impl.py",
+        "line_count": 970,
+        "classes": [
+          "ProgressBar",
+          "_PagerWriter",
+          "Editor"
+        ],
+        "functions": [
+          "_resolve_pager_command",
+          "_pager_contextmanager",
+          "get_pager_file",
+          "_less_uses_raw_mode",
+          "_pipepager",
+          "_tempfilepager",
+          "_nullpager",
+          "open_url",
+          "_translate_ch_to_exc"
+        ],
+        "methods_by_class": {
+          "ProgressBar": [
+            "__init__",
+            "__enter__",
+            "__exit__",
+            "__iter__",
+            "__next__",
+            "render_finish",
+            "pct",
+            "time_per_iteration",
+            "eta",
+            "format_eta",
+            "format_pos",
+            "format_pct",
+            "format_bar",
+            "format_progress_line",
+            "render_progress",
+            "make_step",
+            "update",
+            "finish",
+            "generator"
+          ],
+          "_PagerWriter": [
+            "__init__",
+            "write",
+            "writelines",
+            "flush",
+            "close",
+            "__getattr__"
+          ],
+          "Editor": [
+            "__init__",
+            "get_editor",
+            "edit_files",
+            "edit",
+            "edit",
+            "edit"
+          ]
+        },
+        "internal_imports": [
+          "click._compat",
+          "click.exceptions",
+          "click.utils"
+        ],
+        "external_imports": [
+          "__future__",
+          "collections",
+          "contextlib",
+          "gettext",
+          "io",
+          "math",
+          "msvcrt",
+          "operator",
+          "os",
+          "pathlib",
+          "shlex",
+          "shutil",
+          "subprocess",
+          "sys",
+          "tempfile",
+          "termios",
+          "time",
+          "tty",
+          "types",
+          "typing",
+          "urllib",
+          "webbrowser"
+        ],
+        "class_bases": {
+          "ProgressBar": [
+            "t.Generic"
+          ],
+          "_PagerWriter": [],
+          "Editor": []
+        }
+      },
+      {
+        "module_name": "click._textwrap",
+        "rel_path": "src/click/_textwrap.py",
+        "line_count": 188,
+        "classes": [
+          "TextWrapper"
+        ],
+        "functions": [
+          "_truncate_visible"
+        ],
+        "methods_by_class": {
+          "TextWrapper": [
+            "_handle_long_word",
+            "_wrap_chunks",
+            "extra_indent",
+            "indent_only"
+          ]
+        },
+        "internal_imports": [
+          "click._compat"
+        ],
+        "external_imports": [
+          "__future__",
+          "collections",
+          "contextlib",
+          "textwrap"
+        ],
+        "class_bases": {
+          "TextWrapper": [
+            "textwrap.TextWrapper"
+          ]
+        }
+      },
+      {
+        "module_name": "click._utils",
+        "rel_path": "src/click/_utils.py",
+        "line_count": 45,
+        "classes": [
+          "Sentinel"
+        ],
+        "functions": [],
+        "methods_by_class": {
+          "Sentinel": [
+            "__repr__",
+            "__copy__",
+            "__deepcopy__",
+            "__reduce_ex__"
+          ]
+        },
+        "internal_imports": [],
+        "external_imports": [
+          "__future__",
+          "enum",
+          "typing"
+        ],
+        "class_bases": {
+          "Sentinel": [
+            "enum.Enum"
+          ]
+        }
+      },
+      {
+        "module_name": "click._winconsole",
+        "rel_path": "src/click/_winconsole.py",
+        "line_count": 292,
+        "classes": [
+          "_WindowsConsoleRawIOBase",
+          "_WindowsConsoleReader",
+          "_WindowsConsoleWriter",
+          "ConsoleStream"
+        ],
+        "functions": [
+          "_get_text_stdin",
+          "_get_text_stdout",
+          "_get_text_stderr",
+          "_is_console",
+          "_get_windows_console_stream"
+        ],
+        "methods_by_class": {
+          "_WindowsConsoleRawIOBase": [
+            "__init__",
+            "isatty"
+          ],
+          "_WindowsConsoleReader": [
+            "readable",
+            "readinto"
+          ],
+          "_WindowsConsoleWriter": [
+            "writable",
+            "_get_error_message",
+            "write"
+          ],
+          "ConsoleStream": [
+            "__init__",
+            "name",
+            "write",
+            "writelines",
+            "__getattr__",
+            "isatty",
+            "__repr__"
+          ]
+        },
+        "internal_imports": [
+          "click._compat"
+        ],
+        "external_imports": [
+          "__future__",
+          "collections",
+          "ctypes",
+          "gettext",
+          "io",
+          "msvcrt",
+          "sys",
+          "time",
+          "typing",
+          "typing_extensions"
+        ],
+        "class_bases": {
+          "_WindowsConsoleRawIOBase": [
+            "io.RawIOBase"
+          ],
+          "_WindowsConsoleReader": [
+            "_WindowsConsoleRawIOBase"
+          ],
+          "_WindowsConsoleWriter": [
+            "_WindowsConsoleRawIOBase"
+          ],
+          "ConsoleStream": []
+        }
+      },
+      {
+        "module_name": "click.core",
+        "rel_path": "src/click/core.py",
+        "line_count": 3825,
+        "classes": [
+          "ParameterSource",
+          "Context",
+          "Command",
+          "_FakeSubclassCheck",
+          "_BaseCommand",
+          "Group",
+          "_MultiCommand",
+          "CommandCollection",
+          "Parameter",
+          "Option",
+          "Argument"
+        ],
+        "functions": [
+          "_complete_visible_commands",
+          "_check_nested_chain",
+          "_echo_aborted",
+          "_format_deprecated_label",
+          "_format_deprecated_suffix",
+          "batch",
+          "augment_usage_errors",
+          "iter_params_for_processing",
+          "_check_iter",
+          "__getattr__"
+        ],
+        "methods_by_class": {
+          "ParameterSource": [],
+          "Context": [
+            "__init__",
+            "protected_args",
+            "to_info_dict",
+            "__enter__",
+            "__exit__",
+            "scope",
+            "meta",
+            "make_formatter",
+            "with_resource",
+            "call_on_close",
+            "close",
+            "_close_with_exception_info",
+            "command_path",
+            "find_root",
+            "find_object",
+            "ensure_object",
+            "_default_map_has",
+            "lookup_default",
+            "lookup_default",
+            "lookup_default",
+            "fail",
+            "abort",
+            "exit",
+            "get_usage",
+            "get_help",
+            "_make_sub_context",
+            "invoke",
+            "invoke",
+            "invoke",
+            "forward",
+            "set_parameter_source",
+            "get_parameter_source"
+          ],
+          "Command": [
+            "__init__",
+            "to_info_dict",
+            "__repr__",
+            "get_usage",
+            "get_params",
+            "format_usage",
+            "collect_usage_pieces",
+            "get_help_option_names",
+            "get_help_option",
+            "make_parser",
+            "get_help",
+            "get_short_help_str",
+            "format_help",
+            "format_help_text",
+            "format_options",
+            "format_arguments",
+            "format_epilog",
+            "make_context",
+            "parse_args",
+            "invoke",
+            "shell_complete",
+            "main",
+            "main",
+            "main",
+            "_main_shell_completion",
+            "__call__"
+          ],
+          "_FakeSubclassCheck": [
+            "__subclasscheck__",
+            "__instancecheck__"
+          ],
+          "_BaseCommand": [],
+          "Group": [
+            "__init__",
+            "to_info_dict",
+            "add_command",
+            "command",
+            "command",
+            "command",
+            "group",
+            "group",
+            "group",
+            "result_callback",
+            "get_command",
+            "list_commands",
+            "collect_usage_pieces",
+            "format_options",
+            "format_commands",
+            "parse_args",
+            "invoke",
+            "resolve_command",
+            "shell_complete"
+          ],
+          "_MultiCommand": [],
+          "CommandCollection": [
+            "__init__",
+            "add_source",
+            "get_command",
+            "list_commands"
+          ],
+          "Parameter": [
+            "__init__",
+            "_hide_unset",
+            "to_info_dict",
+            "__repr__",
+            "_parse_decls",
+            "human_readable_name",
+            "make_metavar",
+            "get_default",
+            "get_default",
+            "get_default",
+            "add_to_parser",
+            "consume_value",
+            "type_cast_value",
+            "value_is_missing",
+            "process_value",
+            "resolve_envvar_value",
+            "value_from_envvar",
+            "handle_parse_result",
+            "get_help_record",
+            "get_usage_pieces",
+            "get_error_hint",
+            "shell_complete"
+          ],
+          "Option": [
+            "__init__",
+            "is_bool_flag",
+            "flag_activation_value",
+            "_infer_flag_kind",
+            "_pick_type",
+            "_resolve_lazy_default",
+            "_validate",
+            "to_info_dict",
+            "get_default",
+            "get_error_hint",
+            "_parse_decls",
+            "add_to_parser",
+            "get_help_spec",
+            "get_help_record",
+            "get_help_extra",
+            "prompt_for_value",
+            "resolve_envvar_value",
+            "value_from_envvar",
+            "consume_value",
+            "process_value"
+          ],
+          "Argument": [
+            "__init__",
+            "human_readable_name",
+            "make_metavar",
+            "_parse_decls",
+            "get_usage_pieces",
+            "get_help_record",
+            "get_error_hint",
+            "add_to_parser"
+          ]
+        },
+        "internal_imports": [
+          "click",
+          "click._utils",
+          "click.decorators",
+          "click.exceptions",
+          "click.formatting",
+          "click.globals",
+          "click.parser",
+          "click.shell_completion",
+          "click.termui",
+          "click.utils"
+        ],
+        "external_imports": [
+          "__future__",
+          "abc",
+          "collections",
+          "contextlib",
+          "enum",
+          "errno",
+          "functools",
+          "gettext",
+          "inspect",
+          "itertools",
+          "os",
+          "sys",
+          "types",
+          "typing",
+          "typing_extensions",
+          "warnings"
+        ],
+        "class_bases": {
+          "ParameterSource": [
+            "enum.IntEnum"
+          ],
+          "Context": [],
+          "Command": [],
+          "_FakeSubclassCheck": [
+            "type"
+          ],
+          "_BaseCommand": [
+            "Command"
+          ],
+          "Group": [
+            "Command"
+          ],
+          "_MultiCommand": [
+            "Group"
+          ],
+          "CommandCollection": [
+            "Group"
+          ],
+          "Parameter": [
+            "ABC"
+          ],
+          "Option": [
+            "Parameter"
+          ],
+          "Argument": [
+            "Parameter"
+          ]
+        }
+      },
+      {
+        "module_name": "click.decorators",
+        "rel_path": "src/click/decorators.py",
+        "line_count": 625,
+        "classes": [],
+        "functions": [
+          "pass_context",
+          "pass_obj",
+          "make_pass_decorator",
+          "pass_meta_key",
+          "command",
+          "group",
+          "_param_memo",
+          "argument",
+          "option",
+          "confirmation_option",
+          "password_option",
+          "version_option",
+          "custom_version_option",
+          "help_option"
+        ],
+        "methods_by_class": {},
+        "internal_imports": [
+          "click.core",
+          "click.globals",
+          "click.utils"
+        ],
+        "external_imports": [
+          "__future__",
+          "functools",
+          "gettext",
+          "importlib",
+          "inspect",
+          "typing",
+          "typing_extensions"
+        ],
+        "class_bases": {}
+      },
+      {
+        "module_name": "click.exceptions",
+        "rel_path": "src/click/exceptions.py",
+        "line_count": 378,
+        "classes": [
+          "ClickException",
+          "UsageError",
+          "BadParameter",
+          "MissingParameter",
+          "NoSuchOption",
+          "NoSuchCommand",
+          "BadOptionUsage",
+          "BadArgumentUsage",
+          "NoArgsIsHelpError",
+          "FileError",
+          "Abort",
+          "Exit"
+        ],
+        "functions": [
+          "_join_param_hints",
+          "_format_possibilities"
+        ],
+        "methods_by_class": {
+          "ClickException": [
+            "__init__",
+            "format_message",
+            "__str__",
+            "show"
+          ],
+          "UsageError": [
+            "__init__",
+            "show"
+          ],
+          "BadParameter": [
+            "__init__",
+            "format_message"
+          ],
+          "MissingParameter": [
+            "__init__",
+            "format_message",
+            "__str__"
+          ],
+          "NoSuchOption": [
+            "__init__",
+            "format_message"
+          ],
+          "NoSuchCommand": [
+            "__init__",
+            "format_message"
+          ],
+          "BadOptionUsage": [
+            "__init__"
+          ],
+          "BadArgumentUsage": [],
+          "NoArgsIsHelpError": [
+            "__init__",
+            "show"
+          ],
+          "FileError": [
+            "__init__",
+            "format_message"
+          ],
+          "Abort": [],
+          "Exit": [
+            "__init__"
+          ]
+        },
+        "internal_imports": [
+          "click._compat",
+          "click.core",
+          "click.globals",
+          "click.utils"
+        ],
+        "external_imports": [
+          "__future__",
+          "collections",
+          "difflib",
+          "gettext",
+          "typing"
+        ],
+        "class_bases": {
+          "ClickException": [
+            "Exception"
+          ],
+          "UsageError": [
+            "ClickException"
+          ],
+          "BadParameter": [
+            "UsageError"
+          ],
+          "MissingParameter": [
+            "BadParameter"
+          ],
+          "NoSuchOption": [
+            "UsageError"
+          ],
+          "NoSuchCommand": [
+            "UsageError"
+          ],
+          "BadOptionUsage": [
+            "UsageError"
+          ],
+          "BadArgumentUsage": [
+            "UsageError"
+          ],
+          "NoArgsIsHelpError": [
+            "UsageError"
+          ],
+          "FileError": [
+            "ClickException"
+          ],
+          "Abort": [
+            "RuntimeError"
+          ],
+          "Exit": [
+            "RuntimeError"
+          ]
+        }
+      },
+      {
+        "module_name": "click.formatting",
+        "rel_path": "src/click/formatting.py",
+        "line_count": 320,
+        "classes": [
+          "HelpFormatter"
+        ],
+        "functions": [
+          "measure_table",
+          "iter_rows",
+          "wrap_text",
+          "join_options"
+        ],
+        "methods_by_class": {
+          "HelpFormatter": [
+            "__init__",
+            "write",
+            "indent",
+            "dedent",
+            "write_usage",
+            "write_heading",
+            "write_paragraph",
+            "write_text",
+            "write_dl",
+            "section",
+            "indentation",
+            "getvalue"
+          ]
+        },
+        "internal_imports": [
+          "click._compat",
+          "click._textwrap",
+          "click.parser"
+        ],
+        "external_imports": [
+          "__future__",
+          "collections",
+          "contextlib",
+          "gettext",
+          "shutil"
+        ],
+        "class_bases": {
+          "HelpFormatter": []
+        }
+      },
+      {
+        "module_name": "click.globals",
+        "rel_path": "src/click/globals.py",
+        "line_count": 67,
+        "classes": [],
+        "functions": [
+          "get_current_context",
+          "push_context",
+          "pop_context",
+          "resolve_color_default"
+        ],
+        "methods_by_class": {},
+        "internal_imports": [
+          "click.core"
+        ],
+        "external_imports": [
+          "__future__",
+          "threading",
+          "typing"
+        ],
+        "class_bases": {}
+      },
+      {
+        "module_name": "click.parser",
+        "rel_path": "src/click/parser.py",
+        "line_count": 533,
+        "classes": [
+          "_Option",
+          "_Argument",
+          "_ParsingState",
+          "_OptionParser"
+        ],
+        "functions": [
+          "_unpack_args",
+          "_split_opt",
+          "_normalize_opt",
+          "__getattr__"
+        ],
+        "methods_by_class": {
+          "_Option": [
+            "__init__",
+            "takes_value",
+            "process"
+          ],
+          "_Argument": [
+            "__init__",
+            "process"
+          ],
+          "_ParsingState": [
+            "__init__"
+          ],
+          "_OptionParser": [
+            "__init__",
+            "add_option",
+            "add_argument",
+            "parse_args",
+            "_process_args_for_args",
+            "_process_args_for_options",
+            "_match_long_opt",
+            "_match_short_opt",
+            "_get_value_from_state",
+            "_process_opts"
+          ]
+        },
+        "internal_imports": [
+          "click._utils",
+          "click.core",
+          "click.exceptions",
+          "click.shell_completion"
+        ],
+        "external_imports": [
+          "__future__",
+          "collections",
+          "gettext",
+          "typing",
+          "warnings"
+        ],
+        "class_bases": {
+          "_Option": [],
+          "_Argument": [],
+          "_ParsingState": [],
+          "_OptionParser": []
+        }
+      },
+      {
+        "module_name": "click.shell_completion",
+        "rel_path": "src/click/shell_completion.py",
+        "line_count": 796,
+        "classes": [
+          "CompletionItem",
+          "_SourceVarsDict",
+          "ShellComplete",
+          "BashComplete",
+          "ZshComplete",
+          "FishComplete",
+          "PowerShellComplete"
+        ],
+        "functions": [
+          "shell_complete",
+          "add_completion_class",
+          "get_completion_class",
+          "split_arg_string",
+          "_is_incomplete_argument",
+          "_start_of_option",
+          "_is_incomplete_option",
+          "_resolve_context",
+          "_resolve_incomplete"
+        ],
+        "methods_by_class": {
+          "CompletionItem": [
+            "__init__",
+            "__getattr__"
+          ],
+          "_SourceVarsDict": [],
+          "ShellComplete": [
+            "__init__",
+            "func_name",
+            "source_vars",
+            "source",
+            "get_completion_args",
+            "get_completions",
+            "format_completion",
+            "complete"
+          ],
+          "BashComplete": [
+            "_check_version",
+            "source",
+            "get_completion_args",
+            "format_completion"
+          ],
+          "ZshComplete": [
+            "get_completion_args",
+            "format_completion"
+          ],
+          "FishComplete": [
+            "get_completion_args",
+            "format_completion"
+          ],
+          "PowerShellComplete": [
+            "get_completion_args",
+            "format_completion"
+          ]
+        },
+        "internal_imports": [
+          "click.core",
+          "click.utils"
+        ],
+        "external_imports": [
+          "__future__",
+          "collections",
+          "gettext",
+          "os",
+          "re",
+          "shlex",
+          "shutil",
+          "subprocess",
+          "typing",
+          "typing_extensions"
+        ],
+        "class_bases": {
+          "CompletionItem": [
+            "t.Generic"
+          ],
+          "_SourceVarsDict": [
+            "t.TypedDict"
+          ],
+          "ShellComplete": [],
+          "BashComplete": [
+            "ShellComplete"
+          ],
+          "ZshComplete": [
+            "ShellComplete"
+          ],
+          "FishComplete": [
+            "ShellComplete"
+          ],
+          "PowerShellComplete": [
+            "ShellComplete"
+          ]
+        }
+      },
+      {
+        "module_name": "click.termui",
+        "rel_path": "src/click/termui.py",
+        "line_count": 1024,
+        "classes": [],
+        "functions": [
+          "_mask_hidden_input",
+          "hidden_prompt_func",
+          "_readline_prompt",
+          "_build_prompt",
+          "_format_default",
+          "prompt",
+          "confirm",
+          "get_pager_file",
+          "echo_via_pager",
+          "progressbar",
+          "clear",
+          "_interpret_color",
+          "style",
+          "unstyle",
+          "secho",
+          "edit",
+          "launch",
+          "getchar",
+          "raw_terminal",
+          "pause"
+        ],
+        "methods_by_class": {},
+        "internal_imports": [
+          "click",
+          "click._compat",
+          "click._termui_impl",
+          "click.exceptions",
+          "click.globals",
+          "click.types",
+          "click.utils"
+        ],
+        "external_imports": [
+          "__future__",
+          "collections",
+          "contextlib",
+          "getpass",
+          "gettext",
+          "inspect",
+          "io",
+          "itertools",
+          "os",
+          "re",
+          "sys",
+          "typing"
+        ],
+        "class_bases": {}
+      },
+      {
+        "module_name": "click.testing",
+        "rel_path": "src/click/testing.py",
+        "line_count": 796,
+        "classes": [
+          "EchoingStdin",
+          "_FDCapture",
+          "BytesIOCopy",
+          "StreamMixer",
+          "_NamedTextIOWrapper",
+          "Result",
+          "CliRunner"
+        ],
+        "functions": [
+          "_pause_echo",
+          "make_input_stream"
+        ],
+        "methods_by_class": {
+          "EchoingStdin": [
+            "__init__",
+            "__getattr__",
+            "_echo",
+            "read",
+            "read1",
+            "readline",
+            "readlines",
+            "__iter__",
+            "__repr__"
+          ],
+          "_FDCapture": [
+            "__init__",
+            "start",
+            "stop"
+          ],
+          "BytesIOCopy": [
+            "__init__",
+            "flush",
+            "write"
+          ],
+          "StreamMixer": [
+            "__init__"
+          ],
+          "_NamedTextIOWrapper": [
+            "__init__",
+            "close",
+            "fileno",
+            "name",
+            "mode"
+          ],
+          "Result": [
+            "__init__",
+            "output",
+            "stdout",
+            "stderr",
+            "__repr__"
+          ],
+          "CliRunner": [
+            "__init__",
+            "get_default_prog_name",
+            "make_env",
+            "isolation",
+            "invoke",
+            "isolated_filesystem"
+          ]
+        },
+        "internal_imports": [
+          "click",
+          "click._compat",
+          "click.core"
+        ],
+        "external_imports": [
+          "__future__",
+          "_typeshed",
+          "collections",
+          "contextlib",
+          "io",
+          "os",
+          "pdb",
+          "shlex",
+          "shutil",
+          "sys",
+          "tempfile",
+          "types",
+          "typing",
+          "warnings"
+        ],
+        "class_bases": {
+          "EchoingStdin": [],
+          "_FDCapture": [],
+          "BytesIOCopy": [
+            "io.BytesIO"
+          ],
+          "StreamMixer": [],
+          "_NamedTextIOWrapper": [
+            "io.TextIOWrapper"
+          ],
+          "Result": [],
+          "CliRunner": []
+        }
+      },
+      {
+        "module_name": "click.types",
+        "rel_path": "src/click/types.py",
+        "line_count": 1437,
+        "classes": [
+          "ParamTypeInfoDict",
+          "ParamType",
+          "CompositeParamType",
+          "FuncParamType",
+          "UnprocessedParamType",
+          "StringParamType",
+          "Choice",
+          "DateTimeInfoDict",
+          "DateTime",
+          "_NumberParamTypeBase",
+          "_NumberRangeBase",
+          "IntParamType",
+          "IntRange",
+          "FloatParamType",
+          "FloatRange",
+          "BoolParamType",
+          "UUIDParameterType",
+          "FileInfoDict",
+          "File",
+          "PathInfoDict",
+          "Path",
+          "TupleInfoDict",
+          "Tuple",
+          "OptionHelpExtra"
+        ],
+        "functions": [
+          "_is_file_like",
+          "_guess_type",
+          "convert_type"
+        ],
+        "methods_by_class": {
+          "ParamTypeInfoDict": [],
+          "ParamType": [
+            "to_info_dict",
+            "__call__",
+            "__call__",
+            "__call__",
+            "get_metavar",
+            "get_missing_message",
+            "convert",
+            "split_envvar_value",
+            "fail",
+            "shell_complete"
+          ],
+          "CompositeParamType": [
+            "arity"
+          ],
+          "FuncParamType": [
+            "__init__",
+            "to_info_dict",
+            "convert"
+          ],
+          "UnprocessedParamType": [
+            "convert",
+            "__repr__"
+          ],
+          "StringParamType": [
+            "convert",
+            "__repr__"
+          ],
+          "Choice": [
+            "__init__",
+            "to_info_dict",
+            "_normalized_mapping",
+            "normalize_choice",
+            "get_metavar",
+            "get_missing_message",
+            "convert",
+            "get_invalid_choice_message",
+            "__repr__",
+            "shell_complete"
+          ],
+          "DateTimeInfoDict": [],
+          "DateTime": [
+            "__init__",
+            "to_info_dict",
+            "get_metavar",
+            "_try_to_convert_date",
+            "convert",
+            "__repr__"
+          ],
+          "_NumberParamTypeBase": [
+            "convert"
+          ],
+          "_NumberRangeBase": [
+            "__init__",
+            "to_info_dict",
+            "convert",
+            "_clamp",
+            "_describe_range",
+            "__repr__"
+          ],
+          "IntParamType": [
+            "__repr__"
+          ],
+          "IntRange": [
+            "_clamp"
+          ],
+          "FloatParamType": [
+            "__repr__"
+          ],
+          "FloatRange": [
+            "__init__",
+            "_clamp"
+          ],
+          "BoolParamType": [
+            "str_to_bool",
+            "convert",
+            "__repr__"
+          ],
+          "UUIDParameterType": [
+            "convert",
+            "__repr__"
+          ],
+          "FileInfoDict": [],
+          "File": [
+            "__init__",
+            "to_info_dict",
+            "resolve_lazy_flag",
+            "convert",
+            "shell_complete"
+          ],
+          "PathInfoDict": [],
+          "Path": [
+            "__init__",
+            "to_info_dict",
+            "coerce_path_result",
+            "convert",
+            "shell_complete"
+          ],
+          "TupleInfoDict": [],
+          "Tuple": [
+            "__init__",
+            "to_info_dict",
+            "name",
+            "arity",
+            "convert"
+          ],
+          "OptionHelpExtra": []
+        },
+        "internal_imports": [
+          "click._compat",
+          "click.core",
+          "click.exceptions",
+          "click.shell_completion",
+          "click.utils"
+        ],
+        "external_imports": [
+          "__future__",
+          "abc",
+          "collections",
+          "datetime",
+          "enum",
+          "gettext",
+          "operator",
+          "os",
+          "stat",
+          "sys",
+          "typing",
+          "typing_extensions",
+          "uuid"
+        ],
+        "class_bases": {
+          "ParamTypeInfoDict": [
+            "t.TypedDict"
+          ],
+          "ParamType": [
+            "t.Generic",
+            "abc.ABC"
+          ],
+          "CompositeParamType": [
+            "ParamType"
+          ],
+          "FuncParamType": [
+            "ParamType",
+            "t.Generic"
+          ],
+          "UnprocessedParamType": [
+            "ParamType"
+          ],
+          "StringParamType": [
+            "ParamType"
+          ],
+          "Choice": [
+            "ParamType",
+            "t.Generic"
+          ],
+          "DateTimeInfoDict": [
+            "ParamTypeInfoDict"
+          ],
+          "DateTime": [
+            "ParamType"
+          ],
+          "_NumberParamTypeBase": [
+            "ParamType",
+            "t.Generic"
+          ],
+          "_NumberRangeBase": [
+            "_NumberParamTypeBase",
+            "t.Generic"
+          ],
+          "IntParamType": [
+            "_NumberParamTypeBase"
+          ],
+          "IntRange": [
+            "_NumberRangeBase",
+            "IntParamType"
+          ],
+          "FloatParamType": [
+            "_NumberParamTypeBase"
+          ],
+          "FloatRange": [
+            "_NumberRangeBase",
+            "FloatParamType"
+          ],
+          "BoolParamType": [
+            "ParamType"
+          ],
+          "UUIDParameterType": [
+            "ParamType"
+          ],
+          "FileInfoDict": [
+            "ParamTypeInfoDict"
+          ],
+          "File": [
+            "ParamType"
+          ],
+          "PathInfoDict": [
+            "ParamTypeInfoDict"
+          ],
+          "Path": [
+            "ParamType",
+            "t.Generic"
+          ],
+          "TupleInfoDict": [
+            "ParamTypeInfoDict"
+          ],
+          "Tuple": [
+            "CompositeParamType"
+          ],
+          "OptionHelpExtra": [
+            "t.TypedDict"
+          ]
+        }
+      },
+      {
+        "module_name": "click.utils",
+        "rel_path": "src/click/utils.py",
+        "line_count": 676,
+        "classes": [
+          "_LazyFile",
+          "_KeepOpenFile",
+          "_PacifyFlushWrapper"
+        ],
+        "functions": [
+          "_posixify",
+          "_safecall",
+          "make_str",
+          "_make_default_short_help",
+          "echo",
+          "_get_binary_stream",
+          "_get_text_stream",
+          "open_file",
+          "format_filename",
+          "get_app_dir",
+          "_detect_program_name",
+          "_expand_args",
+          "__getattr__"
+        ],
+        "methods_by_class": {
+          "_LazyFile": [
+            "__init__",
+            "__getattr__",
+            "__repr__",
+            "open",
+            "close",
+            "close_intelligently",
+            "__enter__",
+            "__exit__",
+            "__iter__"
+          ],
+          "_KeepOpenFile": [
+            "__init__",
+            "__getattr__",
+            "__enter__",
+            "__exit__",
+            "__repr__",
+            "__iter__"
+          ],
+          "_PacifyFlushWrapper": [
+            "__init__",
+            "flush",
+            "__getattr__"
+          ]
+        },
+        "internal_imports": [
+          "click._compat",
+          "click.exceptions",
+          "click.globals"
+        ],
+        "external_imports": [
+          "__future__",
+          "collections",
+          "errno",
+          "functools",
+          "gettext",
+          "glob",
+          "os",
+          "re",
+          "sys",
+          "textwrap",
+          "types",
+          "typing",
+          "typing_extensions",
+          "warnings"
+        ],
+        "class_bases": {
+          "_LazyFile": [],
+          "_KeepOpenFile": [],
+          "_PacifyFlushWrapper": []
+        }
+      }
+    ],
+    "dependency_edges": [
+      [
+        "click",
+        "click.core"
+      ],
+      [
+        "click",
+        "click.decorators"
+      ],
+      [
+        "click",
+        "click.exceptions"
+      ],
+      [
+        "click",
+        "click.formatting"
+      ],
+      [
+        "click",
+        "click.globals"
+      ],
+      [
+        "click",
+        "click.parser"
+      ],
+      [
+        "click",
+        "click.termui"
+      ],
+      [
+        "click",
+        "click.types"
+      ],
+      [
+        "click",
+        "click.utils"
+      ],
+      [
+        "click._compat",
+        "click._winconsole"
+      ],
+      [
+        "click._termui_impl",
+        "click._compat"
+      ],
+      [
+        "click._termui_impl",
+        "click.exceptions"
+      ],
+      [
+        "click._termui_impl",
+        "click.utils"
+      ],
+      [
+        "click._textwrap",
+        "click._compat"
+      ],
+      [
+        "click._winconsole",
+        "click._compat"
+      ],
+      [
+        "click.core",
+        "click"
+      ],
+      [
+        "click.core",
+        "click._utils"
+      ],
+      [
+        "click.core",
+        "click.decorators"
+      ],
+      [
+        "click.core",
+        "click.exceptions"
+      ],
+      [
+        "click.core",
+        "click.formatting"
+      ],
+      [
+        "click.core",
+        "click.globals"
+      ],
+      [
+        "click.core",
+        "click.parser"
+      ],
+      [
+        "click.core",
+        "click.shell_completion"
+      ],
+      [
+        "click.core",
+        "click.termui"
+      ],
+      [
+        "click.core",
+        "click.utils"
+      ],
+      [
+        "click.decorators",
+        "click.core"
+      ],
+      [
+        "click.decorators",
+        "click.globals"
+      ],
+      [
+        "click.decorators",
+        "click.utils"
+      ],
+      [
+        "click.exceptions",
+        "click._compat"
+      ],
+      [
+        "click.exceptions",
+        "click.core"
+      ],
+      [
+        "click.exceptions",
+        "click.globals"
+      ],
+      [
+        "click.exceptions",
+        "click.utils"
+      ],
+      [
+        "click.formatting",
+        "click._compat"
+      ],
+      [
+        "click.formatting",
+        "click._textwrap"
+      ],
+      [
+        "click.formatting",
+        "click.parser"
+      ],
+      [
+        "click.globals",
+        "click.core"
+      ],
+      [
+        "click.parser",
+        "click._utils"
+      ],
+      [
+        "click.parser",
+        "click.core"
+      ],
+      [
+        "click.parser",
+        "click.exceptions"
+      ],
+      [
+        "click.parser",
+        "click.shell_completion"
+      ],
+      [
+        "click.shell_completion",
+        "click.core"
+      ],
+      [
+        "click.shell_completion",
+        "click.utils"
+      ],
+      [
+        "click.termui",
+        "click"
+      ],
+      [
+        "click.termui",
+        "click._compat"
+      ],
+      [
+        "click.termui",
+        "click._termui_impl"
+      ],
+      [
+        "click.termui",
+        "click.exceptions"
+      ],
+      [
+        "click.termui",
+        "click.globals"
+      ],
+      [
+        "click.termui",
+        "click.types"
+      ],
+      [
+        "click.termui",
+        "click.utils"
+      ],
+      [
+        "click.testing",
+        "click"
+      ],
+      [
+        "click.testing",
+        "click._compat"
+      ],
+      [
+        "click.testing",
+        "click.core"
+      ],
+      [
+        "click.types",
+        "click._compat"
+      ],
+      [
+        "click.types",
+        "click.core"
+      ],
+      [
+        "click.types",
+        "click.exceptions"
+      ],
+      [
+        "click.types",
+        "click.shell_completion"
+      ],
+      [
+        "click.types",
+        "click.utils"
+      ],
+      [
+        "click.utils",
+        "click._compat"
+      ],
+      [
+        "click.utils",
+        "click.exceptions"
+      ],
+      [
+        "click.utils",
+        "click.globals"
+      ]
+    ],
+    "extension_points": [
+      {
+        "name": "option-constraint-lifecycle",
+        "subsystem": "Parameter Validation & Help Metadata",
+        "module": "click.core",
+        "symbol": "Option / Command.parse_args",
+        "kind": "parameter-hook",
+        "rationale": "Command.parse_args evaluates all Parameter sources via Context.get_parameter_source, enabling declarative cross-option constraints (mutual exclusion & dependency requirements)."
+      },
+      {
+        "name": "group-command-dispatch",
+        "subsystem": "Group Command Routing & Completion",
+        "module": "click.core",
+        "symbol": "Group.add_command / Group.resolve_command",
+        "kind": "routing-hook",
+        "rationale": "Group maintains self.commands and dispatches through get_command/resolve_command/format_commands/shell_complete, enabling first-class command aliases with collision detection."
+      },
+      {
+        "name": "context-default-map-loader",
+        "subsystem": "Context Lifecycle & Config Precedence",
+        "module": "click.core",
+        "symbol": "Context.default_map / decorators.option",
+        "kind": "context-hook",
+        "rationale": "Context.default_map feeds Parameter.get_default while preserving CLI > envvar > default_map > default precedence, enabling hierarchical JSON/TOML/INI config loading."
+      },
+      {
+        "name": "command-schema-introspection",
+        "subsystem": "CLI Introspection & Schema Serialization",
+        "module": "click.core",
+        "symbol": "Command.to_info_dict / Group.to_info_dict",
+        "kind": "introspection-hook",
+        "rationale": "Command and Group already expose structured metadata via to_info_dict, providing an architectural hook for JSON-Schema-aligned CLI schema export and eager --schema output."
+      },
+      {
+        "name": "param-type-hierarchy",
+        "subsystem": "Type System & Shell Completion",
+        "module": "click.types",
+        "symbol": "ParamType / _NumberRangeBase",
+        "kind": "type-plugin",
+        "rationale": "ParamType hierarchy includes DateTime, IntRange, FloatRange, Choice, UUID, Path, and Tuple, but lacks a timedelta-parsing Duration type with bounds, clamping, and completion."
+      },
+      {
+        "name": "testing-runner-harness",
+        "subsystem": "Testing Harness & Stream Assertions",
+        "module": "click.testing",
+        "symbol": "CliRunner.invoke / Result",
+        "kind": "testing-hook",
+        "rationale": "CliRunner and Result isolate stdout/stderr/exit_code, offering a clean surface for structured JSON parsing, ANSI stripping, fluent assertions, timing, and batch invocations."
+      }
+    ],
+    "allowed_stdlib_imports": [
+      "__future__",
+      "abc",
+      "codecs",
+      "collections",
+      "collections.abc",
+      "configparser",
+      "contextlib",
+      "datetime",
+      "enum",
+      "errno",
+      "fcntl",
+      "functools",
+      "gettext",
+      "inspect",
+      "io",
+      "itertools",
+      "os",
+      "re",
+      "stat",
+      "struct",
+      "sys",
+      "threading",
+      "types",
+      "typing",
+      "uuid",
+      "weakref"
+    ],
+    "test_files": [
+      "tests/test_abort_interrupt.py",
+      "tests/test_arguments.py",
+      "tests/test_basic.py",
+      "tests/test_chain.py",
+      "tests/test_command_decorators.py",
+      "tests/test_commands.py",
+      "tests/test_compat.py",
+      "tests/test_context.py",
+      "tests/test_custom_classes.py",
+      "tests/test_defaults.py",
+      "tests/test_deprecations.py",
+      "tests/test_exceptions/test_FileError.py",
+      "tests/test_formatting.py",
+      "tests/test_imports.py",
+      "tests/test_info_dict.py",
+      "tests/test_normalization.py",
+      "tests/test_options.py",
+      "tests/test_parser.py",
+      "tests/test_shell_completion.py",
+      "tests/test_stream_lifecycle.py",
+      "tests/test_termui.py",
+      "tests/test_testing.py",
+      "tests/test_types/test_Choice.py",
+      "tests/test_types/test_File.py",
+      "tests/test_types/test_FloatRange.py",
+      "tests/test_types/test_FuncParamType.py",
+      "tests/test_types/test_IntRange.py",
+      "tests/test_types/test_ParamType.py",
+      "tests/test_types/test_Path.py",
+      "tests/test_types/test_convert_type.py",
+      "tests/test_utils/test_KeepOpenFile.py",
+      "tests/test_utils/test_LazyFile.py",
+      "tests/test_utils/test__detect_program_name.py",
+      "tests/test_utils/test__expand_args.py",
+      "tests/test_utils/test_confirm.py",
+      "tests/test_utils/test_echo.py",
+      "tests/test_utils/test_echo_via_pager.py",
+      "tests/test_utils/test_format_filename.py",
+      "tests/test_utils/test_make_default_short_help.py",
+      "tests/test_utils/test_open_file.py",
+      "tests/test_utils/test_prompt.py",
+      "tests/test_utils/test_sentinel.py",
+      "tests/test_utils/test_style.py"
+    ],
+    "total_loc": 12706,
+    "analyzed_at": "2026-11-30T17:58:45.801229+00:00"
+  },
+  "certificates": [
+    {
+      "task_id": "click-option-mutex-requires",
+      "title": "Declarative Option Mutual Exclusion Groups & Dependency Requirements",
+      "subsystem": "Parameter Validation & Help Metadata",
+      "difficulty": "hard",
+      "variation_dimension": "cross-parameter constraint graph & source-aware CLI/envvar validation",
+      "repo_url": "https://github.com/pallets/click",
+      "base_commit": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+      "task_dir": "/home/antigravity/Rahulchaube1/hackathonji-maharaj-ki-jay-ho/generated_tasks/click-option-mutex-requires",
+      "fail_to_pass_count": 13,
+      "pass_to_pass_count": 6,
+      "patch_lines_added": 129,
+      "patch_lines_removed": 0,
+      "nop_trial": {
+        "agent": "nop",
+        "command": "/home/antigravity/.venv/bin/harbor run -p /home/antigravity/Rahulchaube1/hackathonji-maharaj-ki-jay-ho/generated_tasks/click-option-mutex-requires -a nop -k 1 -o /home/antigravity/Rahulchaube1/hackathonji-maharaj-ki-jay-ho/validation_evidence/harbor_jobs --job-name click-option-mutex-requires-nop --no-delete -y",
+        "exit_code": 0,
+        "reward": 0.0,
+        "duration_sec": 51.85,
+        "job_dir": "/home/antigravity/Rahulchaube1/hackathonji-maharaj-ki-jay-ho/validation_evidence/harbor_jobs/click-option-mutex-requires-nop",
+        "feature_passed": 0,
+        "feature_total": 13,
+        "regression_passed": 907,
+        "regression_failed": 0,
+        "stdout_tail": "1/1 Mean: 0.000 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 0:00:41 0:00:00\nadhoc • nop\n┏━━━━━━━━┳━━━━━━━━━━━━┳━━━━━━━┓\n┃ Trials ┃ Exceptions ┃  Mean ┃\n┡━━━━━━━━╇━━━━━━━━━━━━╇━━━━━━━┩\n│      1 │          0 │ 0.000 │\n└────────┴────────────┴───────┘\n\n┏━━━━━━━━┳━━━━━━━┓\n┃ Reward ┃ Count ┃\n┡━━━━━━━━╇━━━━━━━┩\n│ 0.0    │     1 │\n└────────┴───────┘\n\nJob Info\nTotal runtime: 41s\nResults written to \n/home/antigravity/Rahulchaube1/hackathonji-maharaj-ki-jay-ho/validation_evidence\n/harbor_jobs/click-option-mutex-requires-nop/result.json\nInspect results by running `harbor view \n/home/antigravity/Rahulchaube1/hackathonji-maharaj-ki-jay-ho/validation_evidence\n/harbor_jobs`\nShare results by running `harbor upload \n/home/antigravity/Rahulchaube1/hackathonji-maharaj-ki-jay-ho/validation_evidence\n/harbor_jobs/click-option-mutex-requires-nop`",
+        "error": null
+      },
+      "oracle_trial": {
+        "agent": "oracle",
+        "command": "/home/antigravity/.venv/bin/harbor run -p /home/antigravity/Rahulchaube1/hackathonji-maharaj-ki-jay-ho/generated_tasks/click-option-mutex-requires -a oracle -k 1 -o /home/antigravity/Rahulchaube1/hackathonji-maharaj-ki-jay-ho/validation_evidence/harbor_jobs --job-name click-option-mutex-requires-oracle --no-delete -y",
+        "exit_code": 0,
+        "reward": 1.0,
+        "duration_sec": 51.09,
+        "job_dir": "/home/antigravity/Rahulchaube1/hackathonji-maharaj-ki-jay-ho/validation_evidence/harbor_jobs/click-option-mutex-requires-oracle",
+        "feature_passed": 13,
+        "feature_total": 13,
+        "regression_passed": 907,
+        "regression_failed": 0,
+        "stdout_tail": "1/1 Mean: 1.000 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 0:00:41 0:00:00\nadhoc • oracle\n┏━━━━━━━━┳━━━━━━━━━━━━┳━━━━━━━┓\n┃ Trials ┃ Exceptions ┃  Mean ┃\n┡━━━━━━━━╇━━━━━━━━━━━━╇━━━━━━━┩\n│      1 │          0 │ 1.000 │\n└────────┴────────────┴───────┘\n\n┏━━━━━━━━┳━━━━━━━┓\n┃ Reward ┃ Count ┃\n┡━━━━━━━━╇━━━━━━━┩\n│ 1.0    │     1 │\n└────────┴───────┘\n\nJob Info\nTotal runtime: 41s\nResults written to \n/home/antigravity/Rahulchaube1/hackathonji-maharaj-ki-jay-ho/validation_evidence\n/harbor_jobs/click-option-mutex-requires-oracle/result.json\nInspect results by running `harbor view \n/home/antigravity/Rahulchaube1/hackathonji-maharaj-ki-jay-ho/validation_evidence\n/harbor_jobs`\nShare results by running `harbor upload \n/home/antigravity/Rahulchaube1/hackathonji-maharaj-ki-jay-ho/validation_evidence\n/harbor_jobs/click-option-mutex-requires-oracle`",
+        "error": null
+      },
+      "mutation_report": {
+        "task_id": "click-option-mutex-requires",
+        "total_mutants": 12,
+        "killed_mutants": 11,
+        "survived_mutants": 1,
+        "kill_rate": 91.67,
+        "outcomes": [
+          {
+            "mutant_id": "M01-core-L1387-BranchDisable",
+            "file_path": "src/click/core.py",
+            "line_no": 1387,
+            "operator": "BranchDisable",
+            "original_snippet": "if not ctx.resilient_parsing:",
+            "mutated_snippet": "if False:",
+            "killed": true,
+            "killing_test": "test_feature.py::test_exclusive_group_rejects_conflicting_cli_options",
+            "duration_sec": 1.129
+          },
+          {
+            "mutant_id": "M02-core-L3326-BranchDisable",
+            "file_path": "src/click/core.py",
+            "line_no": 3326,
+            "operator": "BranchDisable",
+            "original_snippet": "if self.requires:",
+            "mutated_snippet": "if False:",
+            "killed": true,
+            "killing_test": "test_feature.py::test_to_info_dict_exposes_constraints_only_when_set",
+            "duration_sec": 1.034
+          },
+          {
+            "mutant_id": "M03-core-L1387-UnaryNotDrop",
+            "file_path": "src/click/core.py",
+            "line_no": 1387,
+            "operator": "UnaryNotDrop",
+            "original_snippet": "not ctx.resilient_parsing",
+            "mutated_snippet": "bool(ctx.resilient_parsing)",
+            "killed": true,
+            "killing_test": "test_feature.py::test_exclusive_group_rejects_conflicting_cli_options",
+            "duration_sec": 0.994
+          },
+          {
+            "mutant_id": "M04-core-L1428-BoolReturnFlip",
+            "file_path": "src/click/core.py",
+            "line_no": 1428,
+            "operator": "BoolReturnFlip",
+            "original_snippet": "return False",
+            "mutated_snippet": "return True",
+            "killed": true,
+            "killing_test": "test_feature.py::test_requires_enforces_companion_options",
+            "duration_sec": 1.016
+          },
+          {
+            "mutant_id": "M05-core-L3133-CompareOpFlip",
+            "file_path": "src/click/core.py",
+            "line_no": 3133,
+            "operator": "CompareOpFlip",
+            "original_snippet": "exclusive_group is not None",
+            "mutated_snippet": "exclusive_group is None",
+            "killed": true,
+            "killing_test": "test_feature.py::test_option_stores_exclusive_group_and_requires_attributes",
+            "duration_sec": 1.004
+          },
+          {
+            "mutant_id": "M06-core-L3324-CompareOpFlip",
+            "file_path": "src/click/core.py",
+            "line_no": 3324,
+            "operator": "CompareOpFlip",
+            "original_snippet": "self.exclusive_group is not None",
+            "mutated_snippet": "self.exclusive_group is None",
+            "killed": true,
+            "killing_test": "test_feature.py::test_to_info_dict_exposes_constraints_only_when_set",
+            "duration_sec": 1.048
+          },
+          {
+            "mutant_id": "M07-core-L1418-BoolReturnFlip",
+            "file_path": "src/click/core.py",
+            "line_no": 1418,
+            "operator": "BoolReturnFlip",
+            "original_snippet": "return False",
+            "mutated_snippet": "return True",
+            "killed": false,
+            "killing_test": null,
+            "duration_sec": 1.12
+          },
+          {
+            "mutant_id": "M08-core-L1427-ReturnNone",
+            "file_path": "src/click/core.py",
+            "line_no": 1427,
+            "operator": "ReturnNone",
+            "original_snippet": "return val is not None and val is not False and (val != ())",
+            "mutated_snippet": "return None",
+            "killed": true,
+            "killing_test": "test_feature.py::test_requires_satisfied_by_envvar_and_default_map",
+            "duration_sec": 1.01
+          },
+          {
+            "mutant_id": "M09-core-L1462-BranchDisable",
+            "file_path": "src/click/core.py",
+            "line_no": 1462,
+            "operator": "BranchDisable",
+            "original_snippet": "if not _is_satisfied(req_name):",
+            "mutated_snippet": "if False:",
+            "killed": true,
+            "killing_test": "test_feature.py::test_requires_enforces_companion_options",
+            "duration_sec": 0.971
+          },
+          {
+            "mutant_id": "M10-core-L1427-BoolOpFlip",
+            "file_path": "src/click/core.py",
+            "line_no": 1427,
+            "operator": "BoolOpFlip",
+            "original_snippet": "val is not None and val is not False and (val != ())",
+            "mutated_snippet": "val is not None or val is not False or val != ()",
+            "killed": true,
+            "killing_test": "test_feature.py::test_requires_satisfied_by_envvar_and_default_map",
+            "duration_sec": 0.983
+          },
+          {
+            "mutant_id": "M11-core-L3134-UnaryNotDrop",
+            "file_path": "src/click/core.py",
+            "line_no": 3134,
+            "operator": "UnaryNotDrop",
+            "original_snippet": "not isinstance(exclusive_group, str)",
+            "mutated_snippet": "bool(isinstance(exclusive_group, str))",
+            "killed": true,
+            "killing_test": "test_feature.py::test_option_stores_exclusive_group_and_requires_attributes",
+            "duration_sec": 1.015
+          },
+          {
+            "mutant_id": "M12-core-L3149-BoolOpFlip",
+            "file_path": "src/click/core.py",
+            "line_no": 3149,
+            "operator": "BoolOpFlip",
+            "original_snippet": "not isinstance(req, str) or not req.strip()",
+            "mutated_snippet": "not isinstance(req, str) and (not req.strip())",
+            "killed": true,
+            "killing_test": "test_feature.py::test_option_rejects_invalid_exclusive_group_and_requires",
+            "duration_sec": 1.059
+          }
+        ]
+      },
+      "quality_gate": {
+        "upstream_non_existent": true,
+        "anti_leakage_clean": true,
+        "anti_leakage_notes": [],
+        "harbor_lint_clean": true,
+        "harbor_lint_findings": [],
+        "nop_reward_valid": true,
+        "oracle_reward_valid": true,
+        "mutation_threshold_met": true,
+        "passed": true
+      },
+      "generated_at": "2026-11-30T17:51:40.481252+00:00"
+    },
+    {
+      "task_id": "click-param-type-duration",
+      "title": "Compound Human-Readable Duration ParamType with Bounds, Clamping & Completion",
+      "subsystem": "Type System & Shell Completion",
+      "difficulty": "hard",
+      "variation_dimension": "compound unit parser, timedelta range clamping & prefix-aware completion",
+      "repo_url": "https://github.com/pallets/click",
+      "base_commit": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+      "task_dir": "/home/antigravity/Rahulchaube1/hackathonji-maharaj-ki-jay-ho/generated_tasks/click-param-type-duration",
+      "fail_to_pass_count": 12,
+      "pass_to_pass_count": 4,
+      "patch_lines_added": 265,
+      "patch_lines_removed": 0,
+      "nop_trial": {
+        "agent": "nop",
+        "command": "/home/antigravity/.venv/bin/harbor run -p /home/antigravity/Rahulchaube1/hackathonji-maharaj-ki-jay-ho/generated_tasks/click-param-type-duration -a nop -k 1 -o /home/antigravity/Rahulchaube1/hackathonji-maharaj-ki-jay-ho/validation_evidence/harbor_jobs --job-name click-param-type-duration-nop --no-delete -y",
+        "exit_code": 0,
+        "reward": 0.0,
+        "duration_sec": 51.96,
+        "job_dir": "/home/antigravity/Rahulchaube1/hackathonji-maharaj-ki-jay-ho/validation_evidence/harbor_jobs/click-param-type-duration-nop",
+        "feature_passed": 0,
+        "feature_total": 12,
+        "regression_passed": 773,
+        "regression_failed": 0,
+        "stdout_tail": "1/1 Mean: 0.000 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 0:00:43 0:00:00\nadhoc • nop\n┏━━━━━━━━┳━━━━━━━━━━━━┳━━━━━━━┓\n┃ Trials ┃ Exceptions ┃  Mean ┃\n┡━━━━━━━━╇━━━━━━━━━━━━╇━━━━━━━┩\n│      1 │          0 │ 0.000 │\n└────────┴────────────┴───────┘\n\n┏━━━━━━━━┳━━━━━━━┓\n┃ Reward ┃ Count ┃\n┡━━━━━━━━╇━━━━━━━┩\n│ 0.0    │     1 │\n└────────┴───────┘\n\nJob Info\nTotal runtime: 43s\nResults written to \n/home/antigravity/Rahulchaube1/hackathonji-maharaj-ki-jay-ho/validation_evidence\n/harbor_jobs/click-param-type-duration-nop/result.json\nInspect results by running `harbor view \n/home/antigravity/Rahulchaube1/hackathonji-maharaj-ki-jay-ho/validation_evidence\n/harbor_jobs`\nShare results by running `harbor upload \n/home/antigravity/Rahulchaube1/hackathonji-maharaj-ki-jay-ho/validation_evidence\n/harbor_jobs/click-param-type-duration-nop`",
+        "error": null
+      },
+      "oracle_trial": {
+        "agent": "oracle",
+        "command": "/home/antigravity/.venv/bin/harbor run -p /home/antigravity/Rahulchaube1/hackathonji-maharaj-ki-jay-ho/generated_tasks/click-param-type-duration -a oracle -k 1 -o /home/antigravity/Rahulchaube1/hackathonji-maharaj-ki-jay-ho/validation_evidence/harbor_jobs --job-name click-param-type-duration-oracle --no-delete -y",
+        "exit_code": 0,
+        "reward": 1.0,
+        "duration_sec": 51.0,
+        "job_dir": "/home/antigravity/Rahulchaube1/hackathonji-maharaj-ki-jay-ho/validation_evidence/harbor_jobs/click-param-type-duration-oracle",
+        "feature_passed": 12,
+        "feature_total": 12,
+        "regression_passed": 773,
+        "regression_failed": 0,
+        "stdout_tail": "1/1 Mean: 1.000 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 0:00:42 0:00:00\nadhoc • oracle\n┏━━━━━━━━┳━━━━━━━━━━━━┳━━━━━━━┓\n┃ Trials ┃ Exceptions ┃  Mean ┃\n┡━━━━━━━━╇━━━━━━━━━━━━╇━━━━━━━┩\n│      1 │          0 │ 1.000 │\n└────────┴────────────┴───────┘\n\n┏━━━━━━━━┳━━━━━━━┓\n┃ Reward ┃ Count ┃\n┡━━━━━━━━╇━━━━━━━┩\n│ 1.0    │     1 │\n└────────┴───────┘\n\nJob Info\nTotal runtime: 42s\nResults written to \n/home/antigravity/Rahulchaube1/hackathonji-maharaj-ki-jay-ho/validation_evidence\n/harbor_jobs/click-param-type-duration-oracle/result.json\nInspect results by running `harbor view \n/home/antigravity/Rahulchaube1/hackathonji-maharaj-ki-jay-ho/validation_evidence\n/harbor_jobs`\nShare results by running `harbor upload \n/home/antigravity/Rahulchaube1/hackathonji-maharaj-ki-jay-ho/validation_evidence\n/harbor_jobs/click-param-type-duration-oracle`",
+        "error": null
+      },
+      "mutation_report": {
+        "task_id": "click-param-type-duration",
+        "total_mutants": 12,
+        "killed_mutants": 12,
+        "survived_mutants": 0,
+        "kill_rate": 100.0,
+        "outcomes": [
+          {
+            "mutant_id": "M01-types-L1481-BranchDisable",
+            "file_path": "src/click/types.py",
+            "line_no": 1481,
+            "operator": "BranchDisable",
+            "original_snippet": "if not isinstance(default_unit, str) or default_unit.lower() not in self._UNIT_ALIASES:",
+            "mutated_snippet": "if False:",
+            "killed": true,
+            "killing_test": "test_feature.py::test_duration_constructor_validation",
+            "duration_sec": 1.149
+          },
+          {
+            "mutant_id": "M02-types-L1523-BranchDisable",
+            "file_path": "src/click/types.py",
+            "line_no": 1523,
+            "operator": "BranchDisable",
+            "original_snippet": "if text[0] == '+':",
+            "mutated_snippet": "if False:",
+            "killed": true,
+            "killing_test": "test_feature.py::test_duration_parses_single_and_compound_units",
+            "duration_sec": 0.9
+          },
+          {
+            "mutant_id": "M03-types-L1590-ReturnNone",
+            "file_path": "src/click/types.py",
+            "line_no": 1590,
+            "operator": "ReturnNone",
+            "original_snippet": "return t.cast(DurationInfoDict, info_dict)",
+            "mutated_snippet": "return None",
+            "killed": true,
+            "killing_test": "test_feature.py::test_duration_to_info_dict",
+            "duration_sec": 0.924
+          },
+          {
+            "mutant_id": "M04-types-L1648-BranchDisable",
+            "file_path": "src/click/types.py",
+            "line_no": 1648,
+            "operator": "BranchDisable",
+            "original_snippet": "if self.min is not None and value < self.min:",
+            "mutated_snippet": "if False:",
+            "killed": true,
+            "killing_test": "test_feature.py::test_duration_shell_complete_filters_by_bounds",
+            "duration_sec": 0.966
+          },
+          {
+            "mutant_id": "M05-types-L1503-CompareOpFlip",
+            "file_path": "src/click/types.py",
+            "line_no": 1503,
+            "operator": "CompareOpFlip",
+            "original_snippet": "bound is None",
+            "mutated_snippet": "bound is not None",
+            "killed": true,
+            "killing_test": "pytest-error",
+            "duration_sec": 0.932
+          },
+          {
+            "mutant_id": "M06-types-L1538-ReturnNone",
+            "file_path": "src/click/types.py",
+            "line_no": 1538,
+            "operator": "ReturnNone",
+            "original_snippet": "return timedelta(seconds=sign * num * mult)",
+            "mutated_snippet": "return None",
+            "killed": true,
+            "killing_test": "test_feature.py::test_duration_bare_number_uses_default_unit",
+            "duration_sec": 0.901
+          },
+          {
+            "mutant_id": "M07-types-L1575-ReturnNone",
+            "file_path": "src/click/types.py",
+            "line_no": 1575,
+            "operator": "ReturnNone",
+            "original_snippet": "return f'x<={self.max}'",
+            "mutated_snippet": "return None",
+            "killed": true,
+            "killing_test": "test_feature.py::test_duration_range_bounds_and_clamping",
+            "duration_sec": 0.873
+          },
+          {
+            "mutant_id": "M08-types-L1633-BranchDisable",
+            "file_path": "src/click/types.py",
+            "line_no": 1633,
+            "operator": "BranchDisable",
+            "original_snippet": "if self.clamp:",
+            "mutated_snippet": "if False:",
+            "killed": true,
+            "killing_test": "test_feature.py::test_duration_range_bounds_and_clamping",
+            "duration_sec": 0.899
+          },
+          {
+            "mutant_id": "M09-types-L1481-UnaryNotDrop",
+            "file_path": "src/click/types.py",
+            "line_no": 1481,
+            "operator": "UnaryNotDrop",
+            "original_snippet": "not isinstance(default_unit, str)",
+            "mutated_snippet": "bool(isinstance(default_unit, str))",
+            "killed": true,
+            "killing_test": "pytest-error",
+            "duration_sec": 0.931
+          },
+          {
+            "mutant_id": "M10-types-L1535-UnaryNotDrop",
+            "file_path": "src/click/types.py",
+            "line_no": 1535,
+            "operator": "UnaryNotDrop",
+            "original_snippet": "not math.isfinite(num)",
+            "mutated_snippet": "bool(math.isfinite(num))",
+            "killed": true,
+            "killing_test": "test_feature.py::test_duration_bare_number_uses_default_unit",
+            "duration_sec": 0.914
+          },
+          {
+            "mutant_id": "M11-types-L1614-UnaryNotDrop",
+            "file_path": "src/click/types.py",
+            "line_no": 1614,
+            "operator": "UnaryNotDrop",
+            "original_snippet": "not self.allow_negative",
+            "mutated_snippet": "bool(self.allow_negative)",
+            "killed": true,
+            "killing_test": "test_feature.py::test_duration_passthrough_timedelta_validates_sign_and_bounds",
+            "duration_sec": 0.867
+          },
+          {
+            "mutant_id": "M12-types-L1669-ReturnNone",
+            "file_path": "src/click/types.py",
+            "line_no": 1669,
+            "operator": "ReturnNone",
+            "original_snippet": "return []",
+            "mutated_snippet": "return None",
+            "killed": true,
+            "killing_test": "test_feature.py::test_duration_shell_complete_filters_by_bounds",
+            "duration_sec": 0.921
+          }
+        ]
+      },
+      "quality_gate": {
+        "upstream_non_existent": true,
+        "anti_leakage_clean": true,
+        "anti_leakage_notes": [],
+        "harbor_lint_clean": true,
+        "harbor_lint_findings": [],
+        "nop_reward_valid": true,
+        "oracle_reward_valid": true,
+        "mutation_threshold_met": true,
+        "passed": true
+      },
+      "generated_at": "2026-11-30T17:59:56.602929+00:00"
+    },
+    {
+      "task_id": "click-group-command-aliases",
+      "title": "First-Class Group Command Aliases with Collision Guard, Normalization & Completion",
+      "subsystem": "Group Command Routing & Completion",
+      "difficulty": "hard",
+      "variation_dimension": "command dispatch routing, alias collision invariants, help & fuzzy matching",
+      "repo_url": "https://github.com/pallets/click",
+      "base_commit": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+      "task_dir": "/home/antigravity/Rahulchaube1/hackathonji-maharaj-ki-jay-ho/generated_tasks/click-group-command-aliases",
+      "fail_to_pass_count": 11,
+      "pass_to_pass_count": 7,
+      "patch_lines_added": 148,
+      "patch_lines_removed": 13,
+      "nop_trial": {
+        "agent": "nop",
+        "command": "/home/antigravity/.venv/bin/harbor run -p /home/antigravity/Rahulchaube1/hackathonji-maharaj-ki-jay-ho/generated_tasks/click-group-command-aliases -a nop -k 1 -o /home/antigravity/Rahulchaube1/hackathonji-maharaj-ki-jay-ho/validation_evidence/harbor_jobs --job-name click-group-command-aliases-nop --no-delete -y",
+        "exit_code": 0,
+        "reward": 0.0,
+        "duration_sec": 54.56,
+        "job_dir": "/home/antigravity/Rahulchaube1/hackathonji-maharaj-ki-jay-ho/validation_evidence/harbor_jobs/click-group-command-aliases-nop",
+        "feature_passed": 0,
+        "feature_total": 11,
+        "regression_passed": 228,
+        "regression_failed": 0,
+        "stdout_tail": "1/1 Mean: 0.000 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 0:00:45 0:00:00\nadhoc • nop\n┏━━━━━━━━┳━━━━━━━━━━━━┳━━━━━━━┓\n┃ Trials ┃ Exceptions ┃  Mean ┃\n┡━━━━━━━━╇━━━━━━━━━━━━╇━━━━━━━┩\n│      1 │          0 │ 0.000 │\n└────────┴────────────┴───────┘\n\n┏━━━━━━━━┳━━━━━━━┓\n┃ Reward ┃ Count ┃\n┡━━━━━━━━╇━━━━━━━┩\n│ 0.0    │     1 │\n└────────┴───────┘\n\nJob Info\nTotal runtime: 45s\nResults written to \n/home/antigravity/Rahulchaube1/hackathonji-maharaj-ki-jay-ho/validation_evidence\n/harbor_jobs/click-group-command-aliases-nop/result.json\nInspect results by running `harbor view \n/home/antigravity/Rahulchaube1/hackathonji-maharaj-ki-jay-ho/validation_evidence\n/harbor_jobs`\nShare results by running `harbor upload \n/home/antigravity/Rahulchaube1/hackathonji-maharaj-ki-jay-ho/validation_evidence\n/harbor_jobs/click-group-command-aliases-nop`",
+        "error": null
+      },
+      "oracle_trial": {
+        "agent": "oracle",
+        "command": "/home/antigravity/.venv/bin/harbor run -p /home/antigravity/Rahulchaube1/hackathonji-maharaj-ki-jay-ho/generated_tasks/click-group-command-aliases -a oracle -k 1 -o /home/antigravity/Rahulchaube1/hackathonji-maharaj-ki-jay-ho/validation_evidence/harbor_jobs --job-name click-group-command-aliases-oracle --no-delete -y",
+        "exit_code": 0,
+        "reward": 1.0,
+        "duration_sec": 53.51,
+        "job_dir": "/home/antigravity/Rahulchaube1/hackathonji-maharaj-ki-jay-ho/validation_evidence/harbor_jobs/click-group-command-aliases-oracle",
+        "feature_passed": 11,
+        "feature_total": 11,
+        "regression_passed": 228,
+        "regression_failed": 0,
+        "stdout_tail": "1/1 Mean: 1.000 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 0:00:44 0:00:00\nadhoc • oracle\n┏━━━━━━━━┳━━━━━━━━━━━━┳━━━━━━━┓\n┃ Trials ┃ Exceptions ┃  Mean ┃\n┡━━━━━━━━╇━━━━━━━━━━━━╇━━━━━━━┩\n│      1 │          0 │ 1.000 │\n└────────┴────────────┴───────┘\n\n┏━━━━━━━━┳━━━━━━━┓\n┃ Reward ┃ Count ┃\n┡━━━━━━━━╇━━━━━━━┩\n│ 1.0    │     1 │\n└────────┴───────┘\n\nJob Info\nTotal runtime: 44s\nResults written to \n/home/antigravity/Rahulchaube1/hackathonji-maharaj-ki-jay-ho/validation_evidence\n/harbor_jobs/click-group-command-aliases-oracle/result.json\nInspect results by running `harbor view \n/home/antigravity/Rahulchaube1/hackathonji-maharaj-ki-jay-ho/validation_evidence\n/harbor_jobs`\nShare results by running `harbor upload \n/home/antigravity/Rahulchaube1/hackathonji-maharaj-ki-jay-ho/validation_evidence\n/harbor_jobs/click-group-command-aliases-oracle`",
+        "error": null
+      },
+      "mutation_report": {
+        "task_id": "click-group-command-aliases",
+        "total_mutants": 16,
+        "killed_mutants": 14,
+        "survived_mutants": 2,
+        "kill_rate": 87.5,
+        "outcomes": [
+          {
+            "mutant_id": "M01-core-L1810-BranchDisable",
+            "file_path": "src/click/core.py",
+            "line_no": 1810,
+            "operator": "BranchDisable",
+            "original_snippet": "if aliases_map:",
+            "mutated_snippet": "if False:",
+            "killed": true,
+            "killing_test": "test_feature.py::test_to_info_dict_backward_compat_and_aliases_exposure",
+            "duration_sec": 1.163
+          },
+          {
+            "mutant_id": "M02-core-L1857-BranchDisable",
+            "file_path": "src/click/core.py",
+            "line_no": 1857,
+            "operator": "BranchDisable",
+            "original_snippet": "if normalized_aliases:",
+            "mutated_snippet": "if False:",
+            "killed": true,
+            "killing_test": "test_feature.py::test_command_and_group_decorator_register_aliases",
+            "duration_sec": 0.935
+          },
+          {
+            "mutant_id": "M03-core-L1875-ReturnNone",
+            "file_path": "src/click/core.py",
+            "line_no": 1875,
+            "operator": "ReturnNone",
+            "original_snippet": "return cmd_name",
+            "mutated_snippet": "return None",
+            "killed": true,
+            "killing_test": "test_feature.py::test_command_and_group_decorator_register_aliases",
+            "duration_sec": 0.933
+          },
+          {
+            "mutant_id": "M04-core-L2039-BranchDisable",
+            "file_path": "src/click/core.py",
+            "line_no": 2039,
+            "operator": "BranchDisable",
+            "original_snippet": "if canonical != cmd_name:",
+            "mutated_snippet": "if False:",
+            "killed": true,
+            "killing_test": "test_feature.py::test_resolve_alias_respects_token_normalize_func",
+            "duration_sec": 0.93
+          },
+          {
+            "mutant_id": "M05-core-L1827-CompareOpFlip",
+            "file_path": "src/click/core.py",
+            "line_no": 1827,
+            "operator": "CompareOpFlip",
+            "original_snippet": "name in self._aliases",
+            "mutated_snippet": "name not in self._aliases",
+            "killed": true,
+            "killing_test": "test_feature.py::test_command_and_group_decorator_register_aliases",
+            "duration_sec": 0.962
+          },
+          {
+            "mutant_id": "M06-core-L1867-ReturnNone",
+            "file_path": "src/click/core.py",
+            "line_no": 1867,
+            "operator": "ReturnNone",
+            "original_snippet": "return self._aliases[cmd_name]",
+            "mutated_snippet": "return None",
+            "killed": true,
+            "killing_test": "test_feature.py::test_command_and_group_decorator_register_aliases",
+            "duration_sec": 0.929
+          },
+          {
+            "mutant_id": "M07-core-L2036-CompareOpFlip",
+            "file_path": "src/click/core.py",
+            "line_no": 2036,
+            "operator": "CompareOpFlip",
+            "original_snippet": "cmd is not None",
+            "mutated_snippet": "cmd is None",
+            "killed": true,
+            "killing_test": "test_feature.py::test_command_and_group_decorator_register_aliases",
+            "duration_sec": 0.953
+          },
+          {
+            "mutant_id": "M08-core-L2184-CompareOpFlip",
+            "file_path": "src/click/core.py",
+            "line_no": 2184,
+            "operator": "CompareOpFlip",
+            "original_snippet": "cmd is not None",
+            "mutated_snippet": "cmd is None",
+            "killed": true,
+            "killing_test": "test_feature.py::test_command_and_group_decorator_register_aliases",
+            "duration_sec": 0.927
+          },
+          {
+            "mutant_id": "M09-core-L1839-BranchDisable",
+            "file_path": "src/click/core.py",
+            "line_no": 1839,
+            "operator": "BranchDisable",
+            "original_snippet": "if alias == name:",
+            "mutated_snippet": "if False:",
+            "killed": true,
+            "killing_test": "test_feature.py::test_alias_collision_and_validation_errors",
+            "duration_sec": 0.972
+          },
+          {
+            "mutant_id": "M10-core-L1853-BranchDisable",
+            "file_path": "src/click/core.py",
+            "line_no": 1853,
+            "operator": "BranchDisable",
+            "original_snippet": "if alias not in normalized_aliases:",
+            "mutated_snippet": "if False:",
+            "killed": true,
+            "killing_test": "test_feature.py::test_command_and_group_decorator_register_aliases",
+            "duration_sec": 0.915
+          },
+          {
+            "mutant_id": "M11-core-L1873-BranchDisable",
+            "file_path": "src/click/core.py",
+            "line_no": 1873,
+            "operator": "BranchDisable",
+            "original_snippet": "if ctx.token_normalize_func(alias) == norm:",
+            "mutated_snippet": "if False:",
+            "killed": true,
+            "killing_test": "test_feature.py::test_resolve_alias_respects_token_normalize_func",
+            "duration_sec": 0.957
+          },
+          {
+            "mutant_id": "M12-core-L2215-CompareOpFlip",
+            "file_path": "src/click/core.py",
+            "line_no": 2215,
+            "operator": "CompareOpFlip",
+            "original_snippet": "alias not in names",
+            "mutated_snippet": "alias in names",
+            "killed": false,
+            "killing_test": null,
+            "duration_sec": 3.886
+          },
+          {
+            "mutant_id": "M13-core-L1839-CompareOpFlip",
+            "file_path": "src/click/core.py",
+            "line_no": 1839,
+            "operator": "CompareOpFlip",
+            "original_snippet": "alias == name",
+            "mutated_snippet": "alias != name",
+            "killed": true,
+            "killing_test": "test_feature.py::test_command_and_group_decorator_register_aliases",
+            "duration_sec": 0.944
+          },
+          {
+            "mutant_id": "M14-core-L1861-CompareOpFlip",
+            "file_path": "src/click/core.py",
+            "line_no": 1861,
+            "operator": "CompareOpFlip",
+            "original_snippet": "alias not in existing_list",
+            "mutated_snippet": "alias in existing_list",
+            "killed": true,
+            "killing_test": "test_feature.py::test_command_and_group_decorator_register_aliases",
+            "duration_sec": 0.947
+          },
+          {
+            "mutant_id": "M15-core-L2193-CompareOpFlip",
+            "file_path": "src/click/core.py",
+            "line_no": 2193,
+            "operator": "CompareOpFlip",
+            "original_snippet": "cmd is not None",
+            "mutated_snippet": "cmd is None",
+            "killed": false,
+            "killing_test": null,
+            "duration_sec": 1.084
+          },
+          {
+            "mutant_id": "M16-core-L2242-BranchDisable",
+            "file_path": "src/click/core.py",
+            "line_no": 2242,
+            "operator": "BranchDisable",
+            "original_snippet": "if alias.startswith(incomplete) and alias not in seen_values:",
+            "mutated_snippet": "if False:",
+            "killed": true,
+            "killing_test": "test_feature.py::test_shell_complete_includes_matching_visible_aliases",
+            "duration_sec": 0.955
+          }
+        ]
+      },
+      "quality_gate": {
+        "upstream_non_existent": true,
+        "anti_leakage_clean": true,
+        "anti_leakage_notes": [],
+        "harbor_lint_clean": true,
+        "harbor_lint_findings": [],
+        "nop_reward_valid": true,
+        "oracle_reward_valid": true,
+        "mutation_threshold_met": true,
+        "passed": true
+      },
+      "generated_at": "2026-11-30T17:54:11.448873+00:00"
+    },
+    {
+      "task_id": "click-config-file-default-map",
+      "title": "Hierarchical JSON/TOML/INI Configuration Loader & Declarative config_option",
+      "subsystem": "Context Lifecycle & Config Precedence",
+      "difficulty": "hard",
+      "variation_dimension": "multi-format config ingestion, recursive key normalization & precedence layering",
+      "repo_url": "https://github.com/pallets/click",
+      "base_commit": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+      "task_dir": "/home/antigravity/Rahulchaube1/hackathonji-maharaj-ki-jay-ho/generated_tasks/click-config-file-default-map",
+      "fail_to_pass_count": 8,
+      "pass_to_pass_count": 5,
+      "patch_lines_added": 177,
+      "patch_lines_removed": 0,
+      "nop_trial": {
+        "agent": "nop",
+        "command": "/home/antigravity/.venv/bin/harbor run -p /home/antigravity/Rahulchaube1/hackathonji-maharaj-ki-jay-ho/generated_tasks/click-config-file-default-map -a nop -k 1 -o /home/antigravity/Rahulchaube1/hackathonji-maharaj-ki-jay-ho/validation_evidence/harbor_jobs --job-name click-config-file-default-map-nop --no-delete -y",
+        "exit_code": 0,
+        "reward": 0.0,
+        "duration_sec": 56.84,
+        "job_dir": "/home/antigravity/Rahulchaube1/hackathonji-maharaj-ki-jay-ho/validation_evidence/harbor_jobs/click-config-file-default-map-nop",
+        "feature_passed": 0,
+        "feature_total": 8,
+        "regression_passed": 857,
+        "regression_failed": 0,
+        "stdout_tail": "1/1 Mean: 0.000 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 0:00:48 0:00:00\nadhoc • nop\n┏━━━━━━━━┳━━━━━━━━━━━━┳━━━━━━━┓\n┃ Trials ┃ Exceptions ┃  Mean ┃\n┡━━━━━━━━╇━━━━━━━━━━━━╇━━━━━━━┩\n│      1 │          0 │ 0.000 │\n└────────┴────────────┴───────┘\n\n┏━━━━━━━━┳━━━━━━━┓\n┃ Reward ┃ Count ┃\n┡━━━━━━━━╇━━━━━━━┩\n│ 0.0    │     1 │\n└────────┴───────┘\n\nJob Info\nTotal runtime: 48s\nResults written to \n/home/antigravity/Rahulchaube1/hackathonji-maharaj-ki-jay-ho/validation_evidence\n/harbor_jobs/click-config-file-default-map-nop/result.json\nInspect results by running `harbor view \n/home/antigravity/Rahulchaube1/hackathonji-maharaj-ki-jay-ho/validation_evidence\n/harbor_jobs`\nShare results by running `harbor upload \n/home/antigravity/Rahulchaube1/hackathonji-maharaj-ki-jay-ho/validation_evidence\n/harbor_jobs/click-config-file-default-map-nop`",
+        "error": null
+      },
+      "oracle_trial": {
+        "agent": "oracle",
+        "command": "/home/antigravity/.venv/bin/harbor run -p /home/antigravity/Rahulchaube1/hackathonji-maharaj-ki-jay-ho/generated_tasks/click-config-file-default-map -a oracle -k 1 -o /home/antigravity/Rahulchaube1/hackathonji-maharaj-ki-jay-ho/validation_evidence/harbor_jobs --job-name click-config-file-default-map-oracle --no-delete -y",
+        "exit_code": 0,
+        "reward": 1.0,
+        "duration_sec": 54.12,
+        "job_dir": "/home/antigravity/Rahulchaube1/hackathonji-maharaj-ki-jay-ho/validation_evidence/harbor_jobs/click-config-file-default-map-oracle",
+        "feature_passed": 8,
+        "feature_total": 8,
+        "regression_passed": 857,
+        "regression_failed": 0,
+        "stdout_tail": "1/1 Mean: 1.000 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 0:00:45 0:00:00\nadhoc • oracle\n┏━━━━━━━━┳━━━━━━━━━━━━┳━━━━━━━┓\n┃ Trials ┃ Exceptions ┃  Mean ┃\n┡━━━━━━━━╇━━━━━━━━━━━━╇━━━━━━━┩\n│      1 │          0 │ 1.000 │\n└────────┴────────────┴───────┘\n\n┏━━━━━━━━┳━━━━━━━┓\n┃ Reward ┃ Count ┃\n┡━━━━━━━━╇━━━━━━━┩\n│ 1.0    │     1 │\n└────────┴───────┘\n\nJob Info\nTotal runtime: 45s\nResults written to \n/home/antigravity/Rahulchaube1/hackathonji-maharaj-ki-jay-ho/validation_evidence\n/harbor_jobs/click-config-file-default-map-oracle/result.json\nInspect results by running `harbor view \n/home/antigravity/Rahulchaube1/hackathonji-maharaj-ki-jay-ho/validation_evidence\n/harbor_jobs`\nShare results by running `harbor upload \n/home/antigravity/Rahulchaube1/hackathonji-maharaj-ki-jay-ho/validation_evidence\n/harbor_jobs/click-config-file-default-map-oracle`",
+        "error": null
+      },
+      "mutation_report": {
+        "task_id": "click-config-file-default-map",
+        "total_mutants": 15,
+        "killed_mutants": 15,
+        "survived_mutants": 0,
+        "kill_rate": 100.0,
+        "outcomes": [
+          {
+            "mutant_id": "M01-core-L801-BranchDisable",
+            "file_path": "src/click/core.py",
+            "line_no": 801,
+            "operator": "BranchDisable",
+            "original_snippet": "if merge_strategy not in ('override', 'preserve_existing', 'replace'):",
+            "mutated_snippet": "if False:",
+            "killed": true,
+            "killing_test": "test_feature.py::test_load_default_map_error_handling",
+            "duration_sec": 1.092
+          },
+          {
+            "mutant_id": "M02-core-L885-BranchDisable",
+            "file_path": "src/click/core.py",
+            "line_no": 885,
+            "operator": "BranchDisable",
+            "original_snippet": "if section is not None:",
+            "mutated_snippet": "if False:",
+            "killed": true,
+            "killing_test": "test_feature.py::test_load_default_map_dotted_section_extraction",
+            "duration_sec": 0.933
+          },
+          {
+            "mutant_id": "M03-core-L812-CompareOpFlip",
+            "file_path": "src/click/core.py",
+            "line_no": 812,
+            "operator": "CompareOpFlip",
+            "original_snippet": "fmt is None",
+            "mutated_snippet": "fmt is not None",
+            "killed": true,
+            "killing_test": "test_feature.py::test_load_default_map_json_toml_ini_and_normalization",
+            "duration_sec": 1.004
+          },
+          {
+            "mutant_id": "M04-core-L877-BranchDisable",
+            "file_path": "src/click/core.py",
+            "line_no": 877,
+            "operator": "BranchDisable",
+            "original_snippet": "if isinstance(obj, dict):",
+            "mutated_snippet": "if False:",
+            "killed": true,
+            "killing_test": "test_feature.py::test_load_default_map_json_toml_ini_and_normalization",
+            "duration_sec": 0.959
+          },
+          {
+            "mutant_id": "M05-core-L916-CompareOpFlip",
+            "file_path": "src/click/core.py",
+            "line_no": 916,
+            "operator": "CompareOpFlip",
+            "original_snippet": "merge_strategy == 'replace'",
+            "mutated_snippet": "merge_strategy != 'replace'",
+            "killed": true,
+            "killing_test": "test_feature.py::test_load_default_map_merge_strategies",
+            "duration_sec": 0.992
+          },
+          {
+            "mutant_id": "M06-core-L847-BranchDisable",
+            "file_path": "src/click/core.py",
+            "line_no": 847,
+            "operator": "BranchDisable",
+            "original_snippet": "if fmt == 'ini':",
+            "mutated_snippet": "if False:",
+            "killed": true,
+            "killing_test": "test_feature.py::test_load_default_map_json_toml_ini_and_normalization",
+            "duration_sec": 0.962
+          },
+          {
+            "mutant_id": "M07-core-L915-CompareOpFlip",
+            "file_path": "src/click/core.py",
+            "line_no": 915,
+            "operator": "CompareOpFlip",
+            "original_snippet": "self.default_map is not None",
+            "mutated_snippet": "self.default_map is None",
+            "killed": true,
+            "killing_test": "test_feature.py::test_load_default_map_json_toml_ini_and_normalization",
+            "duration_sec": 0.969
+          },
+          {
+            "mutant_id": "M08-core-L889-BoolOpFlip",
+            "file_path": "src/click/core.py",
+            "line_no": 889,
+            "operator": "BoolOpFlip",
+            "original_snippet": "not isinstance(current, dict) or norm_part not in current",
+            "mutated_snippet": "not isinstance(current, dict) and norm_part not in current",
+            "killed": true,
+            "killing_test": "test_feature.py::test_load_default_map_dotted_section_extraction",
+            "duration_sec": 0.98
+          },
+          {
+            "mutant_id": "M09-core-L889-CompareOpFlip",
+            "file_path": "src/click/core.py",
+            "line_no": 889,
+            "operator": "CompareOpFlip",
+            "original_snippet": "norm_part not in current",
+            "mutated_snippet": "norm_part in current",
+            "killed": true,
+            "killing_test": "test_feature.py::test_load_default_map_dotted_section_extraction",
+            "duration_sec": 0.963
+          },
+          {
+            "mutant_id": "M10-decorators-L654-BranchDisable",
+            "file_path": "src/click/decorators.py",
+            "line_no": 654,
+            "operator": "BranchDisable",
+            "original_snippet": "if not param_decls:",
+            "mutated_snippet": "if False:",
+            "killed": true,
+            "killing_test": "test_feature.py::test_config_option_precedence_cli_over_env_over_config_over_default",
+            "duration_sec": 1.015
+          },
+          {
+            "mutant_id": "M11-decorators-L664-ReturnNone",
+            "file_path": "src/click/decorators.py",
+            "line_no": 664,
+            "operator": "ReturnNone",
+            "original_snippet": "return option(*param_decls, **kwargs)",
+            "mutated_snippet": "return None",
+            "killed": true,
+            "killing_test": "test_feature.py::test_config_option_precedence_cli_over_env_over_config_over_default",
+            "duration_sec": 0.894
+          },
+          {
+            "mutant_id": "M12-decorators-L642-BranchDisable",
+            "file_path": "src/click/decorators.py",
+            "line_no": 642,
+            "operator": "BranchDisable",
+            "original_snippet": "if value is None or ctx.resilient_parsing:",
+            "mutated_snippet": "if False:",
+            "killed": true,
+            "killing_test": "test_feature.py::test_config_option_surfaces_clean_bad_parameter_on_errors",
+            "duration_sec": 0.89
+          },
+          {
+            "mutant_id": "M13-decorators-L654-UnaryNotDrop",
+            "file_path": "src/click/decorators.py",
+            "line_no": 654,
+            "operator": "UnaryNotDrop",
+            "original_snippet": "not param_decls",
+            "mutated_snippet": "bool(param_decls)",
+            "killed": true,
+            "killing_test": "test_feature.py::test_config_option_precedence_cli_over_env_over_config_over_default",
+            "duration_sec": 0.892
+          },
+          {
+            "mutant_id": "M14-decorators-L642-BoolOpFlip",
+            "file_path": "src/click/decorators.py",
+            "line_no": 642,
+            "operator": "BoolOpFlip",
+            "original_snippet": "value is None or ctx.resilient_parsing",
+            "mutated_snippet": "value is None and ctx.resilient_parsing",
+            "killed": true,
+            "killing_test": "test_feature.py::test_config_option_surfaces_clean_bad_parameter_on_errors",
+            "duration_sec": 0.884
+          },
+          {
+            "mutant_id": "M15-decorators-L642-CompareOpFlip",
+            "file_path": "src/click/decorators.py",
+            "line_no": 642,
+            "operator": "CompareOpFlip",
+            "original_snippet": "value is None",
+            "mutated_snippet": "value is not None",
+            "killed": true,
+            "killing_test": "test_feature.py::test_config_option_precedence_cli_over_env_over_config_over_default",
+            "duration_sec": 0.879
+          }
+        ]
+      },
+      "quality_gate": {
+        "upstream_non_existent": true,
+        "anti_leakage_clean": true,
+        "anti_leakage_notes": [],
+        "harbor_lint_clean": true,
+        "harbor_lint_findings": [],
+        "nop_reward_valid": true,
+        "oracle_reward_valid": true,
+        "mutation_threshold_met": true,
+        "passed": true
+      },
+      "generated_at": "2026-11-30T17:55:28.439795+00:00"
+    },
+    {
+      "task_id": "click-command-cli-schema-export",
+      "title": "Machine-Readable JSON-Schema CLI Introspection & Eager schema_option",
+      "subsystem": "CLI Introspection & Schema Serialization",
+      "difficulty": "hard",
+      "variation_dimension": "recursive AST/command-tree serialization & ParamType-to-JSON-Schema mapping",
+      "repo_url": "https://github.com/pallets/click",
+      "base_commit": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+      "task_dir": "/home/antigravity/Rahulchaube1/hackathonji-maharaj-ki-jay-ho/generated_tasks/click-command-cli-schema-export",
+      "fail_to_pass_count": 6,
+      "pass_to_pass_count": 5,
+      "patch_lines_added": 252,
+      "patch_lines_removed": 0,
+      "nop_trial": {
+        "agent": "nop",
+        "command": "/home/antigravity/.venv/bin/harbor run -p /home/antigravity/Rahulchaube1/hackathonji-maharaj-ki-jay-ho/generated_tasks/click-command-cli-schema-export -a nop -k 1 -o /home/antigravity/Rahulchaube1/hackathonji-maharaj-ki-jay-ho/validation_evidence/harbor_jobs --job-name click-command-cli-schema-export-nop --no-delete -y",
+        "exit_code": 0,
+        "reward": 0.0,
+        "duration_sec": 52.15,
+        "job_dir": "/home/antigravity/Rahulchaube1/hackathonji-maharaj-ki-jay-ho/validation_evidence/harbor_jobs/click-command-cli-schema-export-nop",
+        "feature_passed": 0,
+        "feature_total": 6,
+        "regression_passed": 935,
+        "regression_failed": 0,
+        "stdout_tail": "1/1 Mean: 0.000 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 0:00:42 0:00:00\nadhoc • nop\n┏━━━━━━━━┳━━━━━━━━━━━━┳━━━━━━━┓\n┃ Trials ┃ Exceptions ┃  Mean ┃\n┡━━━━━━━━╇━━━━━━━━━━━━╇━━━━━━━┩\n│      1 │          0 │ 0.000 │\n└────────┴────────────┴───────┘\n\n┏━━━━━━━━┳━━━━━━━┓\n┃ Reward ┃ Count ┃\n┡━━━━━━━━╇━━━━━━━┩\n│ 0.0    │     1 │\n└────────┴───────┘\n\nJob Info\nTotal runtime: 42s\nResults written to \n/home/antigravity/Rahulchaube1/hackathonji-maharaj-ki-jay-ho/validation_evidence\n/harbor_jobs/click-command-cli-schema-export-nop/result.json\nInspect results by running `harbor view \n/home/antigravity/Rahulchaube1/hackathonji-maharaj-ki-jay-ho/validation_evidence\n/harbor_jobs`\nShare results by running `harbor upload \n/home/antigravity/Rahulchaube1/hackathonji-maharaj-ki-jay-ho/validation_evidence\n/harbor_jobs/click-command-cli-schema-export-nop`",
+        "error": null
+      },
+      "oracle_trial": {
+        "agent": "oracle",
+        "command": "/home/antigravity/.venv/bin/harbor run -p /home/antigravity/Rahulchaube1/hackathonji-maharaj-ki-jay-ho/generated_tasks/click-command-cli-schema-export -a oracle -k 1 -o /home/antigravity/Rahulchaube1/hackathonji-maharaj-ki-jay-ho/validation_evidence/harbor_jobs --job-name click-command-cli-schema-export-oracle --no-delete -y",
+        "exit_code": 0,
+        "reward": 1.0,
+        "duration_sec": 51.23,
+        "job_dir": "/home/antigravity/Rahulchaube1/hackathonji-maharaj-ki-jay-ho/validation_evidence/harbor_jobs/click-command-cli-schema-export-oracle",
+        "feature_passed": 6,
+        "feature_total": 6,
+        "regression_passed": 935,
+        "regression_failed": 0,
+        "stdout_tail": "1/1 Mean: 1.000 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 0:00:41 0:00:00\nadhoc • oracle\n┏━━━━━━━━┳━━━━━━━━━━━━┳━━━━━━━┓\n┃ Trials ┃ Exceptions ┃  Mean ┃\n┡━━━━━━━━╇━━━━━━━━━━━━╇━━━━━━━┩\n│      1 │          0 │ 1.000 │\n└────────┴────────────┴───────┘\n\n┏━━━━━━━━┳━━━━━━━┓\n┃ Reward ┃ Count ┃\n┡━━━━━━━━╇━━━━━━━┩\n│ 1.0    │     1 │\n└────────┴───────┘\n\nJob Info\nTotal runtime: 41s\nResults written to \n/home/antigravity/Rahulchaube1/hackathonji-maharaj-ki-jay-ho/validation_evidence\n/harbor_jobs/click-command-cli-schema-export-oracle/result.json\nInspect results by running `harbor view \n/home/antigravity/Rahulchaube1/hackathonji-maharaj-ki-jay-ho/validation_evidence\n/harbor_jobs`\nShare results by running `harbor upload \n/home/antigravity/Rahulchaube1/hackathonji-maharaj-ki-jay-ho/validation_evidence\n/harbor_jobs/click-command-cli-schema-export-oracle`",
+        "error": null
+      },
+      "mutation_report": {
+        "task_id": "click-command-cli-schema-export",
+        "total_mutants": 15,
+        "killed_mutants": 15,
+        "survived_mutants": 0,
+        "kill_rate": 100.0,
+        "outcomes": [
+          {
+            "mutant_id": "M01-core-L962-BranchDisable",
+            "file_path": "src/click/core.py",
+            "line_no": 962,
+            "operator": "BranchDisable",
+            "original_snippet": "if value is None or value is UNSET or callable(value):",
+            "mutated_snippet": "if False:",
+            "killed": true,
+            "killing_test": "test_feature.py::test_to_cli_schema_handles_non_json_defaults_and_custom_types",
+            "duration_sec": 1.097
+          },
+          {
+            "mutant_id": "M02-core-L1006-BranchDisable",
+            "file_path": "src/click/core.py",
+            "line_no": 1006,
+            "operator": "BranchDisable",
+            "original_snippet": "if isinstance(param_type, types.FloatParamType):",
+            "mutated_snippet": "if False:",
+            "killed": true,
+            "killing_test": "test_feature.py::test_command_to_cli_schema_maps_all_builtin_param_types",
+            "duration_sec": 0.935
+          },
+          {
+            "mutant_id": "M03-core-L1048-BranchDisable",
+            "file_path": "src/click/core.py",
+            "line_no": 1048,
+            "operator": "BranchDisable",
+            "original_snippet": "if param.multiple or param.nargs == -1:",
+            "mutated_snippet": "if False:",
+            "killed": true,
+            "killing_test": "test_feature.py::test_command_to_cli_schema_maps_all_builtin_param_types",
+            "duration_sec": 0.979
+          },
+          {
+            "mutant_id": "M04-core-L988-BranchDisable",
+            "file_path": "src/click/core.py",
+            "line_no": 988,
+            "operator": "BranchDisable",
+            "original_snippet": "if param_type.max is not None:",
+            "mutated_snippet": "if False:",
+            "killed": true,
+            "killing_test": "test_feature.py::test_command_to_cli_schema_maps_all_builtin_param_types",
+            "duration_sec": 0.936
+          },
+          {
+            "mutant_id": "M05-core-L1019-ReturnNone",
+            "file_path": "src/click/core.py",
+            "line_no": 1019,
+            "operator": "ReturnNone",
+            "original_snippet": "return {'type': 'string', 'format': 'path', 'x-click-exists': param_type.exists, 'x-click-file-okay'",
+            "mutated_snippet": "return None",
+            "killed": true,
+            "killing_test": "test_feature.py::test_command_to_cli_schema_maps_all_builtin_param_types",
+            "duration_sec": 0.976
+          },
+          {
+            "mutant_id": "M06-core-L1200-BranchDisable",
+            "file_path": "src/click/core.py",
+            "line_no": 1200,
+            "operator": "BranchDisable",
+            "original_snippet": "if max_depth is not None and max_depth < 0:",
+            "mutated_snippet": "if False:",
+            "killed": true,
+            "killing_test": "test_feature.py::test_group_to_cli_schema_hidden_and_max_depth_and_cycles",
+            "duration_sec": 0.952
+          },
+          {
+            "mutant_id": "M07-core-L995-CompareOpFlip",
+            "file_path": "src/click/core.py",
+            "line_no": 995,
+            "operator": "CompareOpFlip",
+            "original_snippet": "param_type.min is not None",
+            "mutated_snippet": "param_type.min is None",
+            "killed": true,
+            "killing_test": "test_feature.py::test_command_to_cli_schema_maps_all_builtin_param_types",
+            "duration_sec": 1.031
+          },
+          {
+            "mutant_id": "M08-core-L1987-CompareOpFlip",
+            "file_path": "src/click/core.py",
+            "line_no": 1987,
+            "operator": "CompareOpFlip",
+            "original_snippet": "ctx is None",
+            "mutated_snippet": "ctx is not None",
+            "killed": true,
+            "killing_test": "test_feature.py::test_group_to_cli_schema_hidden_and_max_depth_and_cycles",
+            "duration_sec": 0.999
+          },
+          {
+            "mutant_id": "M09-core-L2007-BranchDisable",
+            "file_path": "src/click/core.py",
+            "line_no": 2007,
+            "operator": "BranchDisable",
+            "original_snippet": "if cmd.hidden and (not include_hidden):",
+            "mutated_snippet": "if False:",
+            "killed": true,
+            "killing_test": "test_feature.py::test_group_to_cli_schema_hidden_and_max_depth_and_cycles",
+            "duration_sec": 0.981
+          },
+          {
+            "mutant_id": "M10-decorators-L648-BranchDisable",
+            "file_path": "src/click/decorators.py",
+            "line_no": 648,
+            "operator": "BranchDisable",
+            "original_snippet": "if not param_decls:",
+            "mutated_snippet": "if False:",
+            "killed": true,
+            "killing_test": "test_feature.py::test_schema_option_eager_cli_output",
+            "duration_sec": 0.969
+          },
+          {
+            "mutant_id": "M11-decorators-L656-ReturnNone",
+            "file_path": "src/click/decorators.py",
+            "line_no": 656,
+            "operator": "ReturnNone",
+            "original_snippet": "return option(*param_decls, **kwargs)",
+            "mutated_snippet": "return None",
+            "killed": true,
+            "killing_test": "test_feature.py::test_schema_option_eager_cli_output",
+            "duration_sec": 0.895
+          },
+          {
+            "mutant_id": "M12-decorators-L638-BranchDisable",
+            "file_path": "src/click/decorators.py",
+            "line_no": 638,
+            "operator": "BranchDisable",
+            "original_snippet": "if not value or ctx.resilient_parsing:",
+            "mutated_snippet": "if False:",
+            "killed": true,
+            "killing_test": "test_feature.py::test_schema_option_eager_cli_output",
+            "duration_sec": 0.875
+          },
+          {
+            "mutant_id": "M13-decorators-L648-UnaryNotDrop",
+            "file_path": "src/click/decorators.py",
+            "line_no": 648,
+            "operator": "UnaryNotDrop",
+            "original_snippet": "not param_decls",
+            "mutated_snippet": "bool(param_decls)",
+            "killed": true,
+            "killing_test": "test_feature.py::test_schema_option_eager_cli_output",
+            "duration_sec": 0.886
+          },
+          {
+            "mutant_id": "M14-decorators-L638-BoolOpFlip",
+            "file_path": "src/click/decorators.py",
+            "line_no": 638,
+            "operator": "BoolOpFlip",
+            "original_snippet": "not value or ctx.resilient_parsing",
+            "mutated_snippet": "not value and ctx.resilient_parsing",
+            "killed": true,
+            "killing_test": "test_feature.py::test_schema_option_eager_cli_output",
+            "duration_sec": 0.889
+          },
+          {
+            "mutant_id": "M15-decorators-L638-UnaryNotDrop",
+            "file_path": "src/click/decorators.py",
+            "line_no": 638,
+            "operator": "UnaryNotDrop",
+            "original_snippet": "not value",
+            "mutated_snippet": "bool(value)",
+            "killed": true,
+            "killing_test": "test_feature.py::test_schema_option_eager_cli_output",
+            "duration_sec": 0.905
+          }
+        ]
+      },
+      "quality_gate": {
+        "upstream_non_existent": true,
+        "anti_leakage_clean": true,
+        "anti_leakage_notes": [],
+        "harbor_lint_clean": true,
+        "harbor_lint_findings": [],
+        "nop_reward_valid": true,
+        "oracle_reward_valid": true,
+        "mutation_threshold_met": true,
+        "passed": true
+      },
+      "generated_at": "2026-11-30T17:56:40.761323+00:00"
+    },
+    {
+      "task_id": "click-testing-runner-assertions",
+      "title": "Structured CliRunner Batch Invocation, Timing & Fluent Result Assertions",
+      "subsystem": "Testing Harness & Stream Assertions",
+      "difficulty": "medium",
+      "variation_dimension": "test harness ergonomics, ANSI-stripped stream assertions & batch orchestration",
+      "repo_url": "https://github.com/pallets/click",
+      "base_commit": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+      "task_dir": "/home/antigravity/Rahulchaube1/hackathonji-maharaj-ki-jay-ho/generated_tasks/click-testing-runner-assertions",
+      "fail_to_pass_count": 7,
+      "pass_to_pass_count": 3,
+      "patch_lines_added": 160,
+      "patch_lines_removed": 0,
+      "nop_trial": {
+        "agent": "nop",
+        "command": "/home/antigravity/.venv/bin/harbor run -p /home/antigravity/Rahulchaube1/hackathonji-maharaj-ki-jay-ho/generated_tasks/click-testing-runner-assertions -a nop -k 1 -o /home/antigravity/Rahulchaube1/hackathonji-maharaj-ki-jay-ho/validation_evidence/harbor_jobs --job-name click-testing-runner-assertions-nop --no-delete -y",
+        "exit_code": 0,
+        "reward": 0.0,
+        "duration_sec": 51.18,
+        "job_dir": "/home/antigravity/Rahulchaube1/hackathonji-maharaj-ki-jay-ho/validation_evidence/harbor_jobs/click-testing-runner-assertions-nop",
+        "feature_passed": 0,
+        "feature_total": 7,
+        "regression_passed": 154,
+        "regression_failed": 0,
+        "stdout_tail": "1/1 Mean: 0.000 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 0:00:41 0:00:00\nadhoc • nop\n┏━━━━━━━━┳━━━━━━━━━━━━┳━━━━━━━┓\n┃ Trials ┃ Exceptions ┃  Mean ┃\n┡━━━━━━━━╇━━━━━━━━━━━━╇━━━━━━━┩\n│      1 │          0 │ 0.000 │\n└────────┴────────────┴───────┘\n\n┏━━━━━━━━┳━━━━━━━┓\n┃ Reward ┃ Count ┃\n┡━━━━━━━━╇━━━━━━━┩\n│ 0.0    │     1 │\n└────────┴───────┘\n\nJob Info\nTotal runtime: 41s\nResults written to \n/home/antigravity/Rahulchaube1/hackathonji-maharaj-ki-jay-ho/validation_evidence\n/harbor_jobs/click-testing-runner-assertions-nop/result.json\nInspect results by running `harbor view \n/home/antigravity/Rahulchaube1/hackathonji-maharaj-ki-jay-ho/validation_evidence\n/harbor_jobs`\nShare results by running `harbor upload \n/home/antigravity/Rahulchaube1/hackathonji-maharaj-ki-jay-ho/validation_evidence\n/harbor_jobs/click-testing-runner-assertions-nop`",
+        "error": null
+      },
+      "oracle_trial": {
+        "agent": "oracle",
+        "command": "/home/antigravity/.venv/bin/harbor run -p /home/antigravity/Rahulchaube1/hackathonji-maharaj-ki-jay-ho/generated_tasks/click-testing-runner-assertions -a oracle -k 1 -o /home/antigravity/Rahulchaube1/hackathonji-maharaj-ki-jay-ho/validation_evidence/harbor_jobs --job-name click-testing-runner-assertions-oracle --no-delete -y",
+        "exit_code": 0,
+        "reward": 1.0,
+        "duration_sec": 51.89,
+        "job_dir": "/home/antigravity/Rahulchaube1/hackathonji-maharaj-ki-jay-ho/validation_evidence/harbor_jobs/click-testing-runner-assertions-oracle",
+        "feature_passed": 7,
+        "feature_total": 7,
+        "regression_passed": 154,
+        "regression_failed": 0,
+        "stdout_tail": "1/1 Mean: 1.000 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 0:00:43 0:00:00\nadhoc • oracle\n┏━━━━━━━━┳━━━━━━━━━━━━┳━━━━━━━┓\n┃ Trials ┃ Exceptions ┃  Mean ┃\n┡━━━━━━━━╇━━━━━━━━━━━━╇━━━━━━━┩\n│      1 │          0 │ 1.000 │\n└────────┴────────────┴───────┘\n\n┏━━━━━━━━┳━━━━━━━┓\n┃ Reward ┃ Count ┃\n┡━━━━━━━━╇━━━━━━━┩\n│ 1.0    │     1 │\n└────────┴───────┘\n\nJob Info\nTotal runtime: 43s\nResults written to \n/home/antigravity/Rahulchaube1/hackathonji-maharaj-ki-jay-ho/validation_evidence\n/harbor_jobs/click-testing-runner-assertions-oracle/result.json\nInspect results by running `harbor view \n/home/antigravity/Rahulchaube1/hackathonji-maharaj-ki-jay-ho/validation_evidence\n/harbor_jobs`\nShare results by running `harbor upload \n/home/antigravity/Rahulchaube1/hackathonji-maharaj-ki-jay-ho/validation_evidence\n/harbor_jobs/click-testing-runner-assertions-oracle`",
+        "error": null
+      },
+      "mutation_report": {
+        "task_id": "click-testing-runner-assertions",
+        "total_mutants": 16,
+        "killed_mutants": 16,
+        "survived_mutants": 0,
+        "kill_rate": 100.0,
+        "outcomes": [
+          {
+            "mutant_id": "M01-testing-L323-ReturnNone",
+            "file_path": "src/click/testing.py",
+            "line_no": 323,
+            "operator": "ReturnNone",
+            "original_snippet": "return unstyle(self.output)",
+            "mutated_snippet": "return None",
+            "killed": true,
+            "killing_test": "test_feature.py::test_result_plain_output_stdout_stderr_strip_ansi",
+            "duration_sec": 1.228
+          },
+          {
+            "mutant_id": "M02-testing-L337-ReturnNone",
+            "file_path": "src/click/testing.py",
+            "line_no": 337,
+            "operator": "ReturnNone",
+            "original_snippet": "return unstyle(self.stderr)",
+            "mutated_snippet": "return None",
+            "killed": true,
+            "killing_test": "test_feature.py::test_result_plain_output_stdout_stderr_strip_ansi",
+            "duration_sec": 0.928
+          },
+          {
+            "mutant_id": "M03-testing-L370-BranchDisable",
+            "file_path": "src/click/testing.py",
+            "line_no": 370,
+            "operator": "BranchDisable",
+            "original_snippet": "if expected_output is not None and text != expected_output:",
+            "mutated_snippet": "if False:",
+            "killed": true,
+            "killing_test": "test_feature.py::test_result_assert_ok_predicates_and_chaining",
+            "duration_sec": 0.938
+          },
+          {
+            "mutant_id": "M04-testing-L390-BranchDisable",
+            "file_path": "src/click/testing.py",
+            "line_no": 390,
+            "operator": "BranchDisable",
+            "original_snippet": "if regex is not None:",
+            "mutated_snippet": "if False:",
+            "killed": true,
+            "killing_test": "test_feature.py::test_result_assert_ok_predicates_and_chaining",
+            "duration_sec": 0.894
+          },
+          {
+            "mutant_id": "M05-testing-L431-ReturnNone",
+            "file_path": "src/click/testing.py",
+            "line_no": 431,
+            "operator": "ReturnNone",
+            "original_snippet": "return self",
+            "mutated_snippet": "return None",
+            "killed": true,
+            "killing_test": "test_feature.py::test_result_assert_error_predicates",
+            "duration_sec": 0.905
+          },
+          {
+            "mutant_id": "M06-testing-L344-UnaryNotDrop",
+            "file_path": "src/click/testing.py",
+            "line_no": 344,
+            "operator": "UnaryNotDrop",
+            "original_snippet": "not raw.strip()",
+            "mutated_snippet": "bool(raw.strip())",
+            "killed": true,
+            "killing_test": "test_feature.py::test_result_json_parsing_and_error_diagnostics",
+            "duration_sec": 0.937
+          },
+          {
+            "mutant_id": "M07-testing-L364-BoolOpFlip",
+            "file_path": "src/click/testing.py",
+            "line_no": 364,
+            "operator": "BoolOpFlip",
+            "original_snippet": "self.exit_code != 0 or self.exception is not None",
+            "mutated_snippet": "self.exit_code != 0 and self.exception is not None",
+            "killed": true,
+            "killing_test": "test_feature.py::test_result_records_duration_ms_and_normalized_argv",
+            "duration_sec": 0.883
+          },
+          {
+            "mutant_id": "M08-testing-L381-CompareOpFlip",
+            "file_path": "src/click/testing.py",
+            "line_no": 381,
+            "operator": "CompareOpFlip",
+            "original_snippet": "not_contains is not None",
+            "mutated_snippet": "not_contains is None",
+            "killed": true,
+            "killing_test": "test_feature.py::test_result_assert_ok_predicates_and_chaining",
+            "duration_sec": 0.884
+          },
+          {
+            "mutant_id": "M09-testing-L418-BoolOpFlip",
+            "file_path": "src/click/testing.py",
+            "line_no": 418,
+            "operator": "BoolOpFlip",
+            "original_snippet": "exception_type is not None and (not isinstance(self.exception, exception_type))",
+            "mutated_snippet": "exception_type is not None or not isinstance(self.exception, exception_type)",
+            "killed": true,
+            "killing_test": "test_feature.py::test_result_assert_error_predicates",
+            "duration_sec": 0.902
+          },
+          {
+            "mutant_id": "M10-testing-L884-BoolOpFlip",
+            "file_path": "src/click/testing.py",
+            "line_no": 884,
+            "operator": "BoolOpFlip",
+            "original_snippet": "shared_env is not None or per_call_env is not None",
+            "mutated_snippet": "shared_env is not None and per_call_env is not None",
+            "killed": true,
+            "killing_test": "test_feature.py::test_invoke_many_sequence_stop_on_error_and_shared_env",
+            "duration_sec": 0.929
+          },
+          {
+            "mutant_id": "M11-testing-L895-BranchDisable",
+            "file_path": "src/click/testing.py",
+            "line_no": 895,
+            "operator": "BranchDisable",
+            "original_snippet": "if stop_on_error and res.exit_code != 0:",
+            "mutated_snippet": "if False:",
+            "killed": true,
+            "killing_test": "test_feature.py::test_invoke_many_sequence_stop_on_error_and_shared_env",
+            "duration_sec": 0.922
+          },
+          {
+            "mutant_id": "M12-testing-L377-BranchDisable",
+            "file_path": "src/click/testing.py",
+            "line_no": 377,
+            "operator": "BranchDisable",
+            "original_snippet": "if needle not in text:",
+            "mutated_snippet": "if False:",
+            "killed": true,
+            "killing_test": "test_feature.py::test_result_assert_ok_predicates_and_chaining",
+            "duration_sec": 0.923
+          },
+          {
+            "mutant_id": "M13-testing-L418-CompareOpFlip",
+            "file_path": "src/click/testing.py",
+            "line_no": 418,
+            "operator": "CompareOpFlip",
+            "original_snippet": "exception_type is not None",
+            "mutated_snippet": "exception_type is None",
+            "killed": true,
+            "killing_test": "test_feature.py::test_result_assert_error_predicates",
+            "duration_sec": 0.931
+          },
+          {
+            "mutant_id": "M14-testing-L855-BinOpFlip",
+            "file_path": "src/click/testing.py",
+            "line_no": 855,
+            "operator": "BinOpFlip",
+            "original_snippet": "(time.perf_counter() - start_time) * 1000.0",
+            "mutated_snippet": "(time.perf_counter() - start_time) / 1000.0",
+            "killed": true,
+            "killing_test": "test_feature.py::test_result_records_duration_ms_and_normalized_argv",
+            "duration_sec": 0.888
+          },
+          {
+            "mutant_id": "M15-testing-L886-CompareOpFlip",
+            "file_path": "src/click/testing.py",
+            "line_no": 886,
+            "operator": "CompareOpFlip",
+            "original_snippet": "shared_env is not None",
+            "mutated_snippet": "shared_env is None",
+            "killed": true,
+            "killing_test": "test_feature.py::test_invoke_many_sequence_stop_on_error_and_shared_env",
+            "duration_sec": 0.919
+          },
+          {
+            "mutant_id": "M16-testing-L377-CompareOpFlip",
+            "file_path": "src/click/testing.py",
+            "line_no": 377,
+            "operator": "CompareOpFlip",
+            "original_snippet": "needle not in text",
+            "mutated_snippet": "needle in text",
+            "killed": true,
+            "killing_test": "test_feature.py::test_result_assert_ok_predicates_and_chaining",
+            "duration_sec": 0.907
+          }
+        ]
+      },
+      "quality_gate": {
+        "upstream_non_existent": true,
+        "anti_leakage_clean": true,
+        "anti_leakage_notes": [],
+        "harbor_lint_clean": true,
+        "harbor_lint_findings": [],
+        "nop_reward_valid": true,
+        "oracle_reward_valid": true,
+        "mutation_threshold_met": true,
+        "passed": true
+      },
+      "generated_at": "2026-11-30T17:57:52.172214+00:00"
+    }
+  ],
+  "rejected_candidates": [
+    {
+      "task_id": "click-choice-case-insensitive",
+      "title": "Case-Insensitive Choice Parameter Matching",
+      "subsystem": "Type System & Shell Completion",
+      "difficulty": "easy",
+      "target_files": [
+        "src/click/types.py"
+      ],
+      "new_public_symbols": [
+        "case_sensitive"
+      ],
+      "variation_dimension": "duplicate upstream feature (negative control)",
+      "summary": "Add case_sensitive flag to click.Choice (already implemented upstream).",
+      "regression_test_files": [
+        "tests/test_imports.py"
+      ],
+      "upstream_exists": true,
+      "rejected": true,
+      "rejection_reason": "Upstream non-existence gate failed: symbol(s) ['case_sensitive'] already exist in pallets/click@cf19179e8e2f.",
+      "backend_used": "ast-deterministic"
+    },
+    {
+      "task_id": "click-option-mutex-v2-reworded",
+      "title": "Conflicting Flag Validator for CLI Options",
+      "subsystem": "Parameter Validation & Help Metadata",
+      "difficulty": "medium",
+      "target_files": [
+        "src/click/core.py"
+      ],
+      "new_public_symbols": [
+        "conflict_set"
+      ],
+      "variation_dimension": "subsystem collision / insufficient variation (negative control)",
+      "summary": "Alternative wording for mutually exclusive options in the same subsystem.",
+      "regression_test_files": [
+        "tests/test_options.py"
+      ],
+      "upstream_exists": false,
+      "rejected": true,
+      "rejection_reason": "Variation diversity gate failed: subsystem 'Parameter Validation & Help Metadata' is already covered by an accepted task.",
+      "backend_used": "ast-deterministic"
+    }
+  ],
+  "metrics": {
+    "tasks_generated": 6,
+    "tasks_certified": 6,
+    "harbor_lint_pass_rate": 100.0,
+    "nop_valid_rate": 100.0,
+    "oracle_valid_rate": 100.0,
+    "mean_mutation_kill_rate": 96.53,
+    "total_mutants_tested": 86,
+    "total_mutants_killed": 83
+  },
+  "completed_at": "2026-11-30T17:59:56.605723+00:00"
+}

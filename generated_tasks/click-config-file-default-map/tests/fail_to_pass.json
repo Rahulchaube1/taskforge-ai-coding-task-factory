@@ -1,0 +1,10 @@
+[
+  "test_feature.py::test_load_default_map_json_toml_ini_and_normalization",
+  "test_feature.py::test_load_default_map_dotted_section_extraction",
+  "test_feature.py::test_load_default_map_merge_strategies",
+  "test_feature.py::test_load_default_map_error_handling",
+  "test_feature.py::test_config_option_precedence_cli_over_env_over_config_over_default",
+  "test_feature.py::test_config_option_propagates_to_nested_group_subcommands",
+  "test_feature.py::test_config_option_surfaces_clean_bad_parameter_on_errors",
+  "test_feature.py::test_property_hyphen_key_normalization_roundtrip"
+]

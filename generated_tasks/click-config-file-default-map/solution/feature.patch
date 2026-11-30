@@ -1,0 +1,207 @@
+diff --git a/src/click/__init__.py b/src/click/__init__.py
+index a34ab02..04b46e8 100644
+--- a/src/click/__init__.py
++++ b/src/click/__init__.py
+@@ -17,6 +17,7 @@ from .core import Parameter as Parameter
+ from .core import ParameterSource as ParameterSource
+ from .decorators import argument as argument
+ from .decorators import command as command
++from .decorators import config_option as config_option
+ from .decorators import confirmation_option as confirmation_option
+ from .decorators import custom_version_option as custom_version_option
+ from .decorators import group as group
+diff --git a/src/click/core.py b/src/click/core.py
+index e4b6b57..26a76d0 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -786,6 +786,143 @@ class Context:
+         self, name: str, call: t.Literal[False] = ...
+     ) -> t.Any | t.Callable[[], t.Any] | None: ...
+ 
++    def load_default_map(
++        self,
++        path: str | os.PathLike[str],
++        *,
++        format: str | None = None,
++        section: str | None = None,
++        merge_strategy: t.Literal["override", "preserve_existing", "replace"] = "override",
++    ) -> dict[str, t.Any]:
++        """Load a JSON, TOML, or INI config file and merge it into ``self.default_map``.
++
++        Keys are recursively normalized (``-`` -> ``_``) to match Click parameter names.
++        """
++        if merge_strategy not in ("override", "preserve_existing", "replace"):
++            raise ValueError(
++                f"Unsupported merge_strategy {merge_strategy!r}; expected"
++                " 'override', 'preserve_existing', or 'replace'."
++            )
++
++        file_path = os.fspath(path)
++        if not os.path.exists(file_path):
++            raise FileNotFoundError(f"Configuration file not found: {file_path}")
++
++        fmt = format.lower() if format is not None else None
++        if fmt is None:
++            _, ext = os.path.splitext(file_path)
++            ext_lower = ext.lower()
++            if ext_lower == ".json":
++                fmt = "json"
++            elif ext_lower == ".toml":
++                fmt = "toml"
++            elif ext_lower in (".ini", ".cfg", ".conf"):
++                fmt = "ini"
++            else:
++                raise ValueError(
++                    f"Could not detect configuration format for {file_path!r};"
++                    " pass format='json', 'toml', or 'ini'."
++                )
++
++        if fmt == "json":
++            import json
++
++            try:
++                with open(file_path, encoding="utf-8") as fp:
++                    loaded = json.load(fp)
++            except Exception as exc:
++                raise ValueError(
++                    f"Failed to parse JSON config {file_path!r}: {exc}"
++                ) from exc
++        elif fmt == "toml":
++            import tomllib
++
++            try:
++                with open(file_path, "rb") as fp:
++                    loaded = tomllib.load(fp)
++            except Exception as exc:
++                raise ValueError(
++                    f"Failed to parse TOML config {file_path!r}: {exc}"
++                ) from exc
++        elif fmt == "ini":
++            import configparser
++
++            parser = configparser.ConfigParser(interpolation=None)
++            try:
++                with open(file_path, encoding="utf-8") as fp:
++                    parser.read_file(fp)
++            except Exception as exc:
++                raise ValueError(
++                    f"Failed to parse INI config {file_path!r}: {exc}"
++                ) from exc
++            loaded = dict(parser.defaults())
++            for sec_name in parser.sections():
++                loaded[sec_name] = {
++                    k: v
++                    for k, v in parser.items(sec_name)
++                    if k not in parser.defaults() or v != parser.defaults()[k]
++                }
++        else:
++            raise ValueError(
++                f"Unsupported configuration format {fmt!r}; expected 'json', 'toml', or 'ini'."
++            )
++
++        if not isinstance(loaded, dict):
++            raise ValueError(
++                f"Configuration root in {file_path!r} must be a mapping, got"
++                f" {type(loaded).__name__}."
++            )
++
++        def _normalize(obj: t.Any) -> t.Any:
++            if isinstance(obj, dict):
++                return {
++                    str(k).replace("-", "_"): _normalize(v) for k, v in obj.items()
++                }
++            return obj
++
++        normalized: dict[str, t.Any] = _normalize(loaded)
++
++        if section is not None:
++            current: t.Any = normalized
++            for part in section.split("."):
++                norm_part = part.replace("-", "_")
++                if not isinstance(current, dict) or norm_part not in current:
++                    raise KeyError(
++                        f"Configuration section {section!r} not found in {file_path!r}."
++                    )
++                current = current[norm_part]
++            if not isinstance(current, dict):
++                raise ValueError(
++                    f"Configuration section {section!r} in {file_path!r} must be a mapping."
++                )
++            normalized = current
++
++        def _deep_merge(
++            base: dict[str, t.Any], incoming: dict[str, t.Any], overwrite: bool
++        ) -> dict[str, t.Any]:
++            result = dict(base)
++            for key, val in incoming.items():
++                if (
++                    key in result
++                    and isinstance(result[key], dict)
++                    and isinstance(val, dict)
++                ):
++                    result[key] = _deep_merge(result[key], val, overwrite=overwrite)
++                elif overwrite or key not in result:
++                    result[key] = val
++            return result
++
++        existing = dict(self.default_map) if self.default_map is not None else {}
++        if merge_strategy == "replace":
++            merged = normalized
++        elif merge_strategy == "override":
++            merged = _deep_merge(existing, normalized, overwrite=True)
++        else:
++            merged = _deep_merge(existing, normalized, overwrite=False)
++
++        self.default_map = merged
++        return merged
++
+     def lookup_default(self, name: str, call: bool = True) -> t.Any | None:
+         """Get the default for a parameter from :attr:`default_map`.
+ 
+diff --git a/src/click/decorators.py b/src/click/decorators.py
+index 0c7b6c4..d3188af 100644
+--- a/src/click/decorators.py
++++ b/src/click/decorators.py
+@@ -623,3 +623,42 @@ def help_option(*param_decls: str, **kwargs: t.Any) -> t.Callable[[FC], FC]:
+     kwargs.setdefault("callback", show_help)
+ 
+     return option(*param_decls, **kwargs)
++
++
++def config_option(
++    *param_decls: str,
++    format: str | None = None,
++    section: str | None = None,
++    merge_strategy: t.Literal["override", "preserve_existing", "replace"] = "override",
++    **kwargs: t.Any,
++) -> t.Callable[[FC], FC]:
++    """Pre-configured eager option that loads a JSON, TOML, or INI file into
++    ``ctx.default_map`` before non-eager options and subcommands resolve defaults.
++    """
++    from .exceptions import BadParameter
++    from .types import Path
++
++    def _load_config(ctx: Context, param: Parameter, value: str | None) -> None:
++        if value is None or ctx.resilient_parsing:
++            return
++        try:
++            ctx.load_default_map(
++                value,
++                format=format,
++                section=section,
++                merge_strategy=merge_strategy,
++            )
++        except (FileNotFoundError, ValueError, KeyError, OSError) as exc:
++            raise BadParameter(str(exc), ctx=ctx, param=param) from exc
++
++    if not param_decls:
++        param_decls = ("--config",)
++
++    kwargs.setdefault("type", Path(exists=False, dir_okay=False))
++    kwargs.setdefault("expose_value", False)
++    kwargs.setdefault("is_eager", True)
++    kwargs.setdefault(
++        "help", _("Load configuration defaults from a JSON, TOML, or INI file.")
++    )
++    kwargs["callback"] = _load_config
++    return option(*param_decls, **kwargs)

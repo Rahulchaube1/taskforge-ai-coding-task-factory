@@ -1,0 +1,9 @@
+[
+  "test_feature.py::test_result_records_duration_ms_and_normalized_argv",
+  "test_feature.py::test_result_plain_output_stdout_stderr_strip_ansi",
+  "test_feature.py::test_result_json_parsing_and_error_diagnostics",
+  "test_feature.py::test_result_assert_ok_predicates_and_chaining",
+  "test_feature.py::test_result_assert_error_predicates",
+  "test_feature.py::test_invoke_many_sequence_stop_on_error_and_shared_env",
+  "test_feature.py::test_property_result_json_roundtrip"
+]

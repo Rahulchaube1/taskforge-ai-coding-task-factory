@@ -1,0 +1,8 @@
+[
+  "tests/test_options.py",
+  "tests/test_info_dict.py",
+  "tests/test_imports.py",
+  "tests/test_formatting.py",
+  "tests/test_defaults.py",
+  "tests/test_basic.py"
+]

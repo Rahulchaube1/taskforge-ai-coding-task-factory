@@ -1,0 +1,15 @@
+[
+  "test_feature.py::test_option_stores_exclusive_group_and_requires_attributes",
+  "test_feature.py::test_option_rejects_invalid_exclusive_group_and_requires",
+  "test_feature.py::test_exclusive_group_allows_zero_or_single_option",
+  "test_feature.py::test_exclusive_group_rejects_conflicting_cli_options",
+  "test_feature.py::test_exclusive_group_does_not_false_trigger_on_defaults",
+  "test_feature.py::test_exclusive_group_detects_envvar_conflict",
+  "test_feature.py::test_independent_exclusive_groups_do_not_interfere",
+  "test_feature.py::test_requires_enforces_companion_options",
+  "test_feature.py::test_requires_satisfied_by_envvar_and_default_map",
+  "test_feature.py::test_requires_unknown_parameter_raises_usage_error",
+  "test_feature.py::test_help_formatting_shows_mutex_and_requires_metadata",
+  "test_feature.py::test_to_info_dict_exposes_constraints_only_when_set",
+  "test_feature.py::test_property_exclusive_group_cardinality"
+]

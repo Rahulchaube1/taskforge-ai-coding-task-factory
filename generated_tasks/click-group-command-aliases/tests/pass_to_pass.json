@@ -1,0 +1,9 @@
+[
+  "tests/test_commands.py",
+  "tests/test_command_decorators.py",
+  "tests/test_chain.py",
+  "tests/test_normalization.py",
+  "tests/test_info_dict.py",
+  "tests/test_shell_completion.py",
+  "tests/test_imports.py"
+]

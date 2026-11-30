@@ -1,0 +1,296 @@
+diff --git a/src/click/__init__.py b/src/click/__init__.py
+index a34ab02..af7a8e2 100644
+--- a/src/click/__init__.py
++++ b/src/click/__init__.py
+@@ -26,6 +26,7 @@ from .decorators import option as option
+ from .decorators import pass_context as pass_context
+ from .decorators import pass_obj as pass_obj
+ from .decorators import password_option as password_option
++from .decorators import schema_option as schema_option
+ from .decorators import version_option as version_option
+ from .exceptions import Abort as Abort
+ from .exceptions import BadArgumentUsage as BadArgumentUsage
+diff --git a/src/click/core.py b/src/click/core.py
+index e4b6b57..279ecb8 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -957,6 +957,106 @@ class Context:
+         return self._parameter_source.get(name)
+ 
+ 
++
++def _json_safe_value(value: t.Any) -> t.Any:
++    if value is None or value is UNSET or callable(value):
++        return None
++    if isinstance(value, (bool, int, float, str)):
++        return value
++    if isinstance(value, enum.Enum):
++        return _json_safe_value(value.value)
++    if isinstance(value, (list, tuple)):
++        return [_json_safe_value(v) for v in value]
++    if isinstance(value, dict):
++        return {str(k): _json_safe_value(v) for k, v in value.items()}
++    return str(value)
++
++
++def _param_type_to_json_schema(param_type: types.ParamType[t.Any]) -> dict[str, t.Any]:
++    if isinstance(param_type, types.Choice):
++        return {
++            "type": "string",
++            "enum": [str(c) for c in param_type.choices],
++            "x-click-case-sensitive": param_type.case_sensitive,
++        }
++    if isinstance(param_type, types.IntRange):
++        schema: dict[str, t.Any] = {"type": "integer"}
++        if param_type.min is not None:
++            schema["exclusiveMinimum" if param_type.min_open else "minimum"] = (
++                param_type.min
++            )
++        if param_type.max is not None:
++            schema["exclusiveMaximum" if param_type.max_open else "maximum"] = (
++                param_type.max
++            )
++        return schema
++    if isinstance(param_type, types.FloatRange):
++        schema = {"type": "number"}
++        if param_type.min is not None:
++            schema["exclusiveMinimum" if param_type.min_open else "minimum"] = (
++                param_type.min
++            )
++        if param_type.max is not None:
++            schema["exclusiveMaximum" if param_type.max_open else "maximum"] = (
++                param_type.max
++            )
++        return schema
++    if isinstance(param_type, types.IntParamType):
++        return {"type": "integer"}
++    if isinstance(param_type, types.FloatParamType):
++        return {"type": "number"}
++    if isinstance(param_type, types.BoolParamType):
++        return {"type": "boolean"}
++    if isinstance(param_type, types.UUIDParameterType):
++        return {"type": "string", "format": "uuid"}
++    if isinstance(param_type, types.DateTime):
++        return {
++            "type": "string",
++            "format": "date-time",
++            "x-click-formats": list(param_type.formats),
++        }
++    if isinstance(param_type, types.Path):
++        return {
++            "type": "string",
++            "format": "path",
++            "x-click-exists": param_type.exists,
++            "x-click-file-okay": param_type.file_okay,
++            "x-click-dir-okay": param_type.dir_okay,
++        }
++    if isinstance(param_type, types.File):
++        return {
++            "type": "string",
++            "format": "file",
++            "x-click-mode": param_type.mode,
++        }
++    if isinstance(param_type, types.Tuple):
++        return {
++            "type": "array",
++            "prefixItems": [_param_type_to_json_schema(sub) for sub in param_type.types],
++            "minItems": len(param_type.types),
++            "maxItems": len(param_type.types),
++        }
++    if isinstance(param_type, (types.StringParamType, types.UnprocessedParamType)):
++        return {"type": "string"}
++    return {"type": "string", "x-click-type": param_type.name}
++
++
++def _parameter_schema(param: Parameter) -> dict[str, t.Any]:
++    if isinstance(param, Option) and param.count:
++        return {"type": "integer", "minimum": 0}
++    item_schema = _param_type_to_json_schema(param.type)
++    if param.multiple or param.nargs == -1:
++        return {"type": "array", "items": item_schema}
++    if param.nargs > 1 and not isinstance(param.type, types.Tuple):
++        return {
++            "type": "array",
++            "items": item_schema,
++            "minItems": param.nargs,
++            "maxItems": param.nargs,
++        }
++    return item_schema
++
++
+ class Command:
+     """Commands are the basic building block of command line interfaces in
+     Click.  A basic command handles command line parsing and might dispatch
+@@ -1088,6 +1188,80 @@ class Command:
+             "deprecated": self.deprecated,
+         }
+ 
++    def to_cli_schema(
++        self,
++        ctx: Context | None = None,
++        *,
++        include_hidden: bool = False,
++        max_depth: int | None = None,
++        _visited: frozenset[int] | None = None,
++    ) -> dict[str, t.Any]:
++        """Return a JSON-Schema-aligned representation of this command."""
++        if max_depth is not None and max_depth < 0:
++            raise ValueError("'max_depth' must be >= 0 or None.")
++        if ctx is None:
++            ctx = self.context_class(self, info_name=self.name, resilient_parsing=True)
++
++        options_list: list[dict[str, t.Any]] = []
++        arguments_list: list[dict[str, t.Any]] = []
++        for param in self.get_params(ctx):
++            if param.name == _HELP_OPTION_STORAGE_NAME:
++                continue
++            if isinstance(param, Option):
++                if param.hidden and not include_hidden:
++                    continue
++                raw_default = param._resolve_lazy_default(param.default)
++                options_list.append(
++                    {
++                        "name": param.name,
++                        "opts": list(param.opts),
++                        "secondary_opts": list(param.secondary_opts),
++                        "required": bool(param.required),
++                        "default": _json_safe_value(raw_default),
++                        "envvar": (
++                            list(param.envvar)
++                            if isinstance(param.envvar, (list, tuple))
++                            else param.envvar
++                        ),
++                        "is_flag": bool(param.is_flag),
++                        "count": bool(param.count),
++                        "multiple": bool(param.multiple),
++                        "nargs": param.nargs,
++                        "help": param.help,
++                        "hidden": bool(param.hidden),
++                        "deprecated": param.deprecated,
++                        "schema": _parameter_schema(param),
++                    }
++                )
++            elif isinstance(param, Argument):
++                arguments_list.append(
++                    {
++                        "name": param.name,
++                        "required": bool(param.required),
++                        "default": _json_safe_value(param.default),
++                        "nargs": param.nargs,
++                        "envvar": (
++                            list(param.envvar)
++                            if isinstance(param.envvar, (list, tuple))
++                            else param.envvar
++                        ),
++                        "schema": _parameter_schema(param),
++                    }
++                )
++
++        return {
++            "schema_version": "1.0",
++            "kind": "command",
++            "name": self.name,
++            "help": self.help,
++            "short_help": self.get_short_help_str(),
++            "epilog": self.epilog,
++            "deprecated": self.deprecated,
++            "hidden": self.hidden,
++            "options": options_list,
++            "arguments": arguments_list,
++        }
++
+     def __repr__(self) -> str:
+         return f"<{self.__class__.__name__} {self.name}>"
+ 
+@@ -1800,6 +1974,52 @@ class Group(Command):
+         info_dict.update(commands=commands, chain=self.chain)
+         return info_dict
+ 
++    def to_cli_schema(
++        self,
++        ctx: Context | None = None,
++        *,
++        include_hidden: bool = False,
++        max_depth: int | None = None,
++        _visited: frozenset[int] | None = None,
++    ) -> dict[str, t.Any]:
++        if max_depth is not None and max_depth < 0:
++            raise ValueError("'max_depth' must be >= 0 or None.")
++        if ctx is None:
++            ctx = self.context_class(self, info_name=self.name, resilient_parsing=True)
++
++        schema = super().to_cli_schema(
++            ctx,
++            include_hidden=include_hidden,
++            max_depth=max_depth,
++            _visited=_visited,
++        )
++        schema["kind"] = "group"
++        schema["chain"] = self.chain
++
++        visited = (_visited or frozenset()) | {id(self)}
++        subcommands: dict[str, dict[str, t.Any]] = {}
++        if max_depth is None or max_depth > 0:
++            next_depth = None if max_depth is None else max_depth - 1
++            for cmd_name in self.list_commands(ctx):
++                cmd = self.get_command(ctx, cmd_name)
++                if cmd is None:
++                    continue
++                if cmd.hidden and not include_hidden:
++                    continue
++                if id(cmd) in visited:
++                    continue
++                sub_ctx = ctx._make_sub_context(cmd)
++                with sub_ctx.scope(cleanup=False):
++                    subcommands[cmd_name] = cmd.to_cli_schema(
++                        sub_ctx,
++                        include_hidden=include_hidden,
++                        max_depth=next_depth,
++                        _visited=visited,
++                    )
++
++        schema["subcommands"] = subcommands
++        return schema
++
+     def add_command(self, cmd: Command, name: str | None = None) -> None:
+         """Registers another :class:`Command` with this group.  If the name
+         is not provided, the name of the command is used.
+diff --git a/src/click/decorators.py b/src/click/decorators.py
+index 0c7b6c4..b2e740b 100644
+--- a/src/click/decorators.py
++++ b/src/click/decorators.py
+@@ -623,3 +623,34 @@ def help_option(*param_decls: str, **kwargs: t.Any) -> t.Callable[[FC], FC]:
+     kwargs.setdefault("callback", show_help)
+ 
+     return option(*param_decls, **kwargs)
++
++
++def schema_option(
++    *param_decls: str,
++    include_hidden: bool = False,
++    max_depth: int | None = None,
++    indent: int | None = 2,
++    **kwargs: t.Any,
++) -> t.Callable[[FC], FC]:
++    """Pre-configured eager option that prints the JSON CLI schema and exits."""
++
++    def show_schema(ctx: Context, param: Parameter, value: bool) -> None:
++        if not value or ctx.resilient_parsing:
++            return
++        import json
++
++        payload = ctx.command.to_cli_schema(
++            ctx, include_hidden=include_hidden, max_depth=max_depth
++        )
++        echo(json.dumps(payload, indent=indent), color=ctx.color)
++        ctx.exit(0)
++
++    if not param_decls:
++        param_decls = ("--schema",)
++
++    kwargs.setdefault("is_flag", True)
++    kwargs.setdefault("expose_value", False)
++    kwargs.setdefault("is_eager", True)
++    kwargs.setdefault("help", _("Print the CLI schema as JSON and exit."))
++    kwargs["callback"] = show_schema
++    return option(*param_decls, **kwargs)

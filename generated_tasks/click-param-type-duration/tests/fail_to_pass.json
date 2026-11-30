@@ -1,0 +1,14 @@
+[
+  "test_feature.py::test_duration_exports_and_metavar",
+  "test_feature.py::test_duration_parses_single_and_compound_units",
+  "test_feature.py::test_duration_bare_number_uses_default_unit",
+  "test_feature.py::test_duration_passthrough_timedelta_validates_sign_and_bounds",
+  "test_feature.py::test_duration_rejects_malformed_duplicate_unknown_and_negative_inputs",
+  "test_feature.py::test_duration_allow_negative_parses_signed_compound",
+  "test_feature.py::test_duration_constructor_validation",
+  "test_feature.py::test_duration_range_bounds_and_clamping",
+  "test_feature.py::test_duration_cli_integration_and_help",
+  "test_feature.py::test_duration_to_info_dict",
+  "test_feature.py::test_duration_shell_complete_filters_by_bounds",
+  "test_feature.py::test_property_compound_duration_exact_timedelta"
+]

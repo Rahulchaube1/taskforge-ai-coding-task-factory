@@ -1,0 +1,190 @@
+diff --git a/src/click/core.py b/src/click/core.py
+index e4b6b57..8b962d2 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -1384,6 +1384,9 @@ class Command:
+             if value is UNSET:
+                 ctx.params[name] = None
+ 
++        if not ctx.resilient_parsing:
++            self._validate_option_constraints(ctx)
++
+         if args and not ctx.allow_extra_args and not ctx.resilient_parsing:
+             ctx.fail(
+                 ngettext(
+@@ -1397,6 +1400,77 @@ class Command:
+         ctx._opt_prefixes.update(parser._opt_prefixes)
+         return args
+ 
++    def _validate_option_constraints(self, ctx: Context) -> None:
++        """Validate declarative ``exclusive_group`` and ``requires`` constraints."""
++        explicit_sources = {
++            ParameterSource.COMMANDLINE,
++            ParameterSource.ENVIRONMENT,
++            ParameterSource.PROMPT,
++        }
++        params = self.get_params(ctx)
++        params_by_name: dict[str, Parameter] = {
++            p.name: p for p in params if p.name is not None
++        }
++        options = [p for p in params if isinstance(p, Option)]
++
++        def _is_explicit(param: Parameter) -> bool:
++            if not param.name:
++                return False
++            return ctx.get_parameter_source(param.name) in explicit_sources
++
++        def _is_satisfied(req_name: str) -> bool:
++            src = ctx.get_parameter_source(req_name)
++            if src in explicit_sources:
++                return True
++            if src == ParameterSource.DEFAULT_MAP:
++                val = ctx.params.get(req_name)
++                return val is not None and val is not False and val != ()
++            return False
++
++        # 1. Mutual exclusion groups
++        groups: dict[str, list[Option]] = {}
++        for opt in options:
++            if opt.exclusive_group is not None and _is_explicit(opt):
++                groups.setdefault(opt.exclusive_group, []).append(opt)
++
++        for group_name, active_opts in groups.items():
++            if len(active_opts) > 1:
++                first_hint = active_opts[0].get_error_hint(ctx)
++                second_hint = active_opts[1].get_error_hint(ctx)
++                raise UsageError(
++                    _(
++                        "Illegal usage: {opt1} is mutually exclusive with {opt2}"
++                        " (group '{group}')."
++                    ).format(opt1=first_hint, opt2=second_hint, group=group_name),
++                    ctx=ctx,
++                )
++
++        # 2. Dependency requirements
++        for opt in options:
++            if not opt.requires or not _is_explicit(opt):
++                continue
++            missing_hints: list[str] = []
++            for req_name in opt.requires:
++                if req_name not in params_by_name:
++                    raise UsageError(
++                        _(
++                            "Illegal usage: {opt} requires unknown parameter"
++                            " '{missing}'."
++                        ).format(opt=opt.get_error_hint(ctx), missing=req_name),
++                        ctx=ctx,
++                    )
++                if not _is_satisfied(req_name):
++                    missing_hints.append(params_by_name[req_name].get_error_hint(ctx))
++
++            if missing_hints:
++                raise UsageError(
++                    _("Illegal usage: {opt} requires {missing}.").format(
++                        opt=opt.get_error_hint(ctx),
++                        missing=", ".join(missing_hints),
++                    ),
++                    ctx=ctx,
++                )
++
+     def invoke(self, ctx: Context) -> t.Any:
+         """Given a context, this invokes the attached callback (if it exists)
+         in the right way.
+@@ -2999,6 +3073,8 @@ class Option(Parameter):
+         show_choices: bool = True,
+         show_envvar: bool = False,
+         deprecated: bool | str = False,
++        exclusive_group: str | None = None,
++        requires: cabc.Sequence[str] | str | None = None,
+         **attrs: t.Any,
+     ) -> None:
+         super().__init__(
+@@ -3054,6 +3130,34 @@ class Option(Parameter):
+         self.show_choices = show_choices
+         self.show_envvar = show_envvar
+ 
++        if exclusive_group is not None:
++            if not isinstance(exclusive_group, str) or not exclusive_group.strip():
++                raise ValueError("'exclusive_group' must be a non-empty string.")
++            self.exclusive_group: str | None = exclusive_group.strip()
++        else:
++            self.exclusive_group = None
++
++        if requires is None:
++            self.requires: tuple[str, ...] = ()
++        elif isinstance(requires, str):
++            if not requires.strip():
++                raise ValueError("'requires' entries must be non-empty strings.")
++            self.requires = (requires.strip(),)
++        else:
++            seen_req: list[str] = []
++            for req in requires:
++                if not isinstance(req, str) or not req.strip():
++                    raise ValueError("'requires' entries must be non-empty strings.")
++                cleaned = req.strip()
++                if cleaned not in seen_req:
++                    seen_req.append(cleaned)
++            self.requires = tuple(seen_req)
++
++        if self.name and self.name in self.requires:
++            raise ValueError(
++                f"Option {self.name!r} cannot list itself in 'requires'."
++            )
++
+         # Phase 5: validate. Raises on illegal kwarg combinations.
+         self._validate(prompt, deprecated)
+ 
+@@ -3217,6 +3321,10 @@ class Option(Parameter):
+             count=self.count,
+             hidden=self.hidden,
+         )
++        if self.exclusive_group is not None:
++            info_dict["exclusive_group"] = self.exclusive_group
++        if self.requires:
++            info_dict["requires"] = list(self.requires)
+         return info_dict
+ 
+     def get_default(
+@@ -3413,6 +3521,10 @@ class Option(Parameter):
+             extra_items.append(extra["range"])
+         if "required" in extra:
+             extra_items.append(_(extra["required"]))
++        if "exclusive_group" in extra:
++            extra_items.append(extra["exclusive_group"])
++        if "requires" in extra:
++            extra_items.append(extra["requires"])
+ 
+         if extra_items:
+             extra_str = "; ".join(extra_items)
+@@ -3501,6 +3613,21 @@ class Option(Parameter):
+         if self.required:
+             extra["required"] = "required"
+ 
++        if self.exclusive_group is not None:
++            extra["exclusive_group"] = f"mutually exclusive: {self.exclusive_group}"
++
++        if self.requires:
++            by_name = {
++                p.name: p for p in ctx.command.get_params(ctx) if p.name is not None
++            }
++            targets = [
++                by_name[req].opts[0]
++                if req in by_name and by_name[req].opts
++                else req
++                for req in self.requires
++            ]
++            extra["requires"] = f"requires: {', '.join(targets)}"
++
+         return extra
+ 
+     def prompt_for_value(self, ctx: Context) -> t.Any:
+diff --git a/src/click/types.py b/src/click/types.py
+index b6e98a9..e90f789 100644
+--- a/src/click/types.py
++++ b/src/click/types.py
+@@ -1435,3 +1435,5 @@ class OptionHelpExtra(t.TypedDict, total=False):
+     default: str
+     range: str
+     required: str
++    exclusive_group: str
++    requires: str

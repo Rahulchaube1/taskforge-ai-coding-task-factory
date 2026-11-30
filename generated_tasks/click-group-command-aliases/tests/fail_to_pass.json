@@ -1,0 +1,13 @@
+[
+  "test_feature.py::test_command_and_group_decorator_register_aliases",
+  "test_feature.py::test_add_command_registers_and_deduplicates_aliases",
+  "test_feature.py::test_alias_collision_and_validation_errors",
+  "test_feature.py::test_resolve_alias_respects_token_normalize_func",
+  "test_feature.py::test_help_formatting_deduplicates_aliases_and_hides_hidden_commands",
+  "test_feature.py::test_fuzzy_no_such_command_suggests_aliases",
+  "test_feature.py::test_chained_group_works_with_aliases",
+  "test_feature.py::test_command_collection_supports_source_aliases",
+  "test_feature.py::test_to_info_dict_backward_compat_and_aliases_exposure",
+  "test_feature.py::test_shell_complete_includes_matching_visible_aliases",
+  "test_feature.py::test_property_arbitrary_alias_invokes_canonical_command"
+]

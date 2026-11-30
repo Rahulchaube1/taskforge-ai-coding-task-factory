@@ -1,0 +1,7 @@
+[
+  "tests/test_context.py",
+  "tests/test_defaults.py",
+  "tests/test_commands.py",
+  "tests/test_options.py",
+  "tests/test_imports.py"
+]

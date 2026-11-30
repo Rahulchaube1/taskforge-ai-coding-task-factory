@@ -1,0 +1,50 @@
+schema_version = "1.4"
+artifacts = [
+    "/app/src",
+]
+
+[task]
+name = "taskforge/click-command-cli-schema-export"
+version = "1.0.0"
+description = "Machine-Readable JSON-Schema CLI Introspection & Eager schema_option"
+authors = [
+    { name = "TaskForge AI" },
+]
+keywords = [
+    "click",
+    "python",
+    "feature-development",
+    "hard",
+    "cli-introspection-and-schema-serialization",
+]
+
+[metadata]
+base_commit = "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1"
+repository = "https://github.com/pallets/click"
+repo_name = "pallets/click"
+git_tag = "8.5.1"
+license = "BSD-3-Clause"
+subsystem = "CLI Introspection & Schema Serialization"
+difficulty = "hard"
+variation_dimension = "recursive AST/command-tree serialization & ParamType-to-JSON-Schema mapping"
+generator = "taskforge-ai/1.0.0"
+backend = "ast-deterministic"
+
+[verifier]
+timeout_sec = 300.0
+environment_mode = "separate"
+
+[verifier.environment]
+network_mode = "public"
+cpus = 2
+memory_mb = 2048
+
+[agent]
+timeout_sec = 600.0
+
+[environment]
+network_mode = "public"
+build_timeout_sec = 600.0
+os = "linux"
+cpus = 2
+memory_mb = 2048

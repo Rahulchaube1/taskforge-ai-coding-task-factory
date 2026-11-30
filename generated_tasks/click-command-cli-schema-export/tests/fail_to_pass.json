@@ -1,0 +1,8 @@
+[
+  "test_feature.py::test_command_to_cli_schema_maps_all_builtin_param_types",
+  "test_feature.py::test_group_to_cli_schema_hidden_and_max_depth_and_cycles",
+  "test_feature.py::test_to_cli_schema_handles_non_json_defaults_and_custom_types",
+  "test_feature.py::test_schema_option_eager_cli_output",
+  "test_feature.py::test_schema_option_custom_decl_and_max_depth",
+  "test_feature.py::test_property_int_range_schema_bounds_preserved"
+]

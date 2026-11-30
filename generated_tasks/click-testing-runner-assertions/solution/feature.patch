@@ -1,0 +1,222 @@
+diff --git a/src/click/testing.py b/src/click/testing.py
+index 58696e9..cbe0e4c 100644
+--- a/src/click/testing.py
++++ b/src/click/testing.py
+@@ -258,6 +258,8 @@ class Result:
+     exit_code: int
+     exception: BaseException | None
+     exc_info: ExceptionInfo | None
++    duration_ms: float
++    argv: tuple[str, ...]
+ 
+     def __init__(
+         self,
+@@ -269,6 +271,8 @@ class Result:
+         exit_code: int,
+         exception: BaseException | None,
+         exc_info: ExceptionInfo | None = None,
++        duration_ms: float = 0.0,
++        argv: tuple[str, ...] = (),
+     ) -> None:
+         self.runner = runner
+         self.stdout_bytes = stdout_bytes
+@@ -278,6 +282,8 @@ class Result:
+         self.exit_code = exit_code
+         self.exception = exception
+         self.exc_info = exc_info
++        self.duration_ms = float(duration_ms)
++        self.argv = tuple(argv)
+ 
+     @property
+     def output(self) -> str:
+@@ -309,6 +315,121 @@ class Result:
+             "\r\n", "\n"
+         )
+ 
++    @property
++    def plain_output(self) -> str:
++        """Terminal output with ANSI escape sequences stripped."""
++        from .termui import unstyle
++
++        return unstyle(self.output)
++
++    @property
++    def plain_stdout(self) -> str:
++        """Standard output with ANSI escape sequences stripped."""
++        from .termui import unstyle
++
++        return unstyle(self.stdout)
++
++    @property
++    def plain_stderr(self) -> str:
++        """Standard error with ANSI escape sequences stripped."""
++        from .termui import unstyle
++
++        return unstyle(self.stderr)
++
++    def json(self, *, strip_ansi: bool = False) -> t.Any:
++        """Parse captured stdout as JSON."""
++        import json
++
++        raw = self.plain_stdout if strip_ansi else self.stdout
++        if not raw.strip():
++            raise ValueError("Cannot parse JSON: command stdout is empty.")
++        try:
++            return json.loads(raw)
++        except json.JSONDecodeError as exc:
++            preview = raw[:120]
++            raise ValueError(
++                f"Failed to parse stdout as JSON ({exc}): {preview!r}"
++            ) from exc
++
++    def assert_ok(
++        self,
++        *,
++        expected_output: str | None = None,
++        contains: str | cabc.Sequence[str] | None = None,
++        not_contains: str | cabc.Sequence[str] | None = None,
++        regex: str | None = None,
++        strip_ansi: bool = False,
++    ) -> Result:
++        """Assert exit_code == 0 and optional output predicates; returns self."""
++        if self.exit_code != 0 or self.exception is not None:
++            raise AssertionError(
++                f"Expected exit_code=0 with no exception, got exit_code={self.exit_code}, "
++                f"exception={self.exception!r}, stdout={self.stdout!r}, stderr={self.stderr!r}"
++            )
++        text = self.plain_output if strip_ansi else self.output
++        if expected_output is not None and text != expected_output:
++            raise AssertionError(
++                f"Output mismatch: expected {expected_output!r}, got {text!r}"
++            )
++        if contains is not None:
++            needles = [contains] if isinstance(contains, str) else list(contains)
++            for needle in needles:
++                if needle not in text:
++                    raise AssertionError(
++                        f"Expected output to contain {needle!r}, got {text!r}"
++                    )
++        if not_contains is not None:
++            forbidden = (
++                [not_contains] if isinstance(not_contains, str) else list(not_contains)
++            )
++            for needle in forbidden:
++                if needle in text:
++                    raise AssertionError(
++                        f"Expected output NOT to contain {needle!r}, got {text!r}"
++                    )
++        if regex is not None:
++            import re
++
++            if re.search(regex, text) is None:
++                raise AssertionError(
++                    f"Expected output to match regex {regex!r}, got {text!r}"
++                )
++        return self
++
++    def assert_error(
++        self,
++        *,
++        expected_code: int | None = None,
++        contains: str | cabc.Sequence[str] | None = None,
++        exception_type: type[BaseException] | None = None,
++        strip_ansi: bool = False,
++    ) -> Result:
++        """Assert non-zero (or exact) exit code and optional error predicates."""
++        if expected_code is not None:
++            if self.exit_code != expected_code:
++                raise AssertionError(
++                    f"Expected exit_code={expected_code}, got {self.exit_code}; "
++                    f"output={self.output!r}"
++                )
++        elif self.exit_code == 0:
++            raise AssertionError(
++                f"Expected non-zero exit_code, got 0; output={self.output!r}"
++            )
++        if exception_type is not None and not isinstance(self.exception, exception_type):
++            raise AssertionError(
++                f"Expected exception of type {exception_type.__name__}, "
++                f"got {self.exception!r}"
++            )
++        if contains is not None:
++            text = self.plain_output if strip_ansi else self.output
++            needles = [contains] if isinstance(contains, str) else list(contains)
++            for needle in needles:
++                if needle not in text:
++                    raise AssertionError(
++                        f"Expected error output to contain {needle!r}, got {text!r}"
++                    )
++        return self
++
+     def __repr__(self) -> str:
+         exc_str = repr(self.exception) if self.exception else "okay"
+         return f"<{type(self).__name__} {exc_str}>"
+@@ -645,6 +766,10 @@ class CliRunner:
+             The result object has the ``exc_info`` attribute with the
+             traceback if available.
+         """
++        import time
++
++        start_time = time.perf_counter()
++        normalized_argv: tuple[str, ...] = ()
+         exc_info = None
+         if catch_exceptions is None:
+             catch_exceptions = self.catch_exceptions
+@@ -676,6 +801,7 @@ class CliRunner:
+ 
+             if isinstance(args, str):
+                 args = shlex.split(args)
++            normalized_argv = tuple(args) if args is not None else ()
+ 
+             try:
+                 prog_name = extra.pop("prog_name")
+@@ -726,6 +852,7 @@ class CliRunner:
+                 stderr = outstreams[1].getvalue()
+                 output = outstreams[2].getvalue()
+ 
++        elapsed_ms = max(0.0, (time.perf_counter() - start_time) * 1000.0)
+         return Result(
+             runner=self,
+             stdout_bytes=stdout,
+@@ -735,8 +862,41 @@ class CliRunner:
+             exit_code=exit_code,
+             exception=exception,
+             exc_info=exc_info,  # type: ignore
++            duration_ms=elapsed_ms,
++            argv=normalized_argv,
+         )
+ 
++    def invoke_many(
++        self,
++        cli: Command,
++        invocations: cabc.Iterable[str | cabc.Sequence[str] | None],
++        *,
++        stop_on_error: bool = False,
++        shared_env: cabc.Mapping[str, str | None] | None = None,
++        **kwargs: t.Any,
++    ) -> list[Result]:
++        """Invoke a CLI command sequentially across multiple argument lists."""
++        results: list[Result] = []
++        call_kwargs = dict(kwargs)
++        per_call_env = call_kwargs.pop("env", None)
++
++        merged_env: dict[str, str | None] | None = None
++        if shared_env is not None or per_call_env is not None:
++            merged_env = {}
++            if shared_env is not None:
++                merged_env.update(shared_env)
++            if per_call_env is not None:
++                merged_env.update(per_call_env)
++
++        for inv in invocations:
++            env_arg = dict(merged_env) if merged_env is not None else None
++            res = self.invoke(cli, args=inv, env=env_arg, **call_kwargs)
++            results.append(res)
++            if stop_on_error and res.exit_code != 0:
++                break
++
++        return results
++
+     @contextlib.contextmanager
+     def isolated_filesystem(
+         self, temp_dir: str | os.PathLike[str] | None = None

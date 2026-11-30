@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.pytest_cache/
+.hypothesis/
+.mypy_cache/
+.ruff_cache/
+
+# Local caches & heavy raw Docker job logs (keep summary.json, VALIDATION_REPORT.md, dashboard.html)
+.cache/
+validation_evidence/harbor_jobs/
+jobs/
+dist/
+build/
+.DS_Store

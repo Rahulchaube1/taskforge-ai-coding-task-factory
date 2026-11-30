@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f8fa">
+  <meta name="description" content="Explore the Click benchmark run, its task packages, mutation results, and verification traces in TaskForge.">
+  <title>Benchmark overview · TaskForge</title>
+  <link rel="icon" type="image/png" href="assets/taskforge-mark.png">
+  <link rel="preload" href="assets/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="inspector.css">
+  <link rel="stylesheet" href="workbench.css">
+  <script defer src="run-data.js"></script>
+  <script defer src="inspector.js"></script>
+  <script defer src="workbench.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="masthead">
+  <div class="mast-inner">
+    <a class="wordmark" href="#overview" aria-label="TaskForge overview"><img src="assets/taskforge-mark.png" alt="" width="34" height="34"><span>TaskForge</span></a>
+    <nav class="main-nav" id="main-nav" aria-label="Workbench"></nav>
+    <div class="head-tools">
+      <button class="search-trigger" id="search-trigger" type="button" aria-label="Search the workbench"><svg class="icon"><use href="assets/icons.svg#i-search"/></svg><span>Search</span><kbd>/</kbd></button>
+      <button class="icon-button" id="theme-btn" type="button" aria-label="Switch to dark theme"></button>
+      <button class="icon-button nav-trigger" id="nav-trigger" aria-label="Open navigation" aria-controls="main-nav" aria-expanded="false" type="button"></button>
+    </div>
+  </div>
+</header>
+<main id="main" tabindex="-1" class="page">
+  <div id="overview"></div>
+  <section id="inspector" hidden>
+    <div class="crumb"><a href="#overview">Overview</a><span>/</span><span id="detail-crumb"></span></div>
+    <div class="detail-heading"><h1 id="detail-title"></h1><a class="action secondary" id="hdr-dl" download><svg class="icon"><use href="assets/icons.svg#i-download"/></svg>Task package</a></div>
+    <div class="inspector-grid">
+      <aside class="task-rail" aria-label="Task and file selection">
+        <label for="task-select">Selected task</label>
+        <select id="task-select"></select>
+        <div class="rail-desktop"><h2>Tasks</h2><div id="rail-tasks"></div></div>
+        <details id="file-disclosure"><summary>Package files</summary><div id="rail-files"></div></details>
+      </aside>
+      <div id="viewport" class="inspector-viewport"></div>
+    </div>
+  </section>
+  <footer><span>TaskForge <span class="footer-slash">/</span> Benchmark workbench</span><a href="https://github.com/Rahulchaube1/taskforge-ai-coding-task-factory">Source repository <svg class="icon"><use href="assets/icons.svg#i-arrow-up-right"/></svg></a></footer>
+</main>
+<dialog id="search-dialog" aria-labelledby="search-title">
+  <div class="dialog-head"><h2 id="search-title">Search workbench</h2><button type="button" class="icon-button" id="close-search" aria-label="Close search"><svg class="icon"><use href="assets/icons.svg#i-x"/></svg></button></div>
+  <div class="dialog-input"><svg class="icon"><use href="assets/icons.svg#i-search"/></svg><input type="search" id="search-input" autocomplete="off" placeholder="Search tasks, views, files, or modules" aria-label="Search tasks, views, files, or modules"></div>
+  <div id="search-results"></div>
+</dialog>
+</body>
+</html>

@@ -2,6 +2,8 @@
 
 **Innodata Frontier AI Hackathon 2026 — Track 1: Coding Task Factory**
 
+[Open the live benchmark dashboard](https://taskforge-benchmark-workbench.vercel.app/) to explore the published Click results and download all six task packages.
+
 > Turn a real production codebase (`pallets/click` @ `8.5.1` / `cf19179e8e2fd54c601378cec9e0d21bb12b6fb1`) into **6 hard, realistic, Harbor v0.25.x-certified feature-development benchmarks** with tamper-proof separate verifiers, SWE-bench-style F2P/P2P manifests, Hypothesis property-based tests, and empirical AST mutation kill certificates.
 
 ---
@@ -91,6 +93,15 @@ flowchart TB
 - Python `>=3.11` (tested on `3.12`)
 - Docker Engine running
 - Git
+
+### Preview the hosted dashboard locally
+
+Build the static dashboard from the pinned public benchmark release and serve it at `http://localhost:8000`:
+
+```bash
+python3 scripts/build_public_dashboard.py
+python3 -m http.server 8000 --directory dashboard
+```
 
 ### Installation
 ```bash

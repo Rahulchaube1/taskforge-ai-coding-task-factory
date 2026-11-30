@@ -22,6 +22,7 @@ from taskforge.packager import package_harbor_task
 from taskforge.reporting import write_evidence_bundle
 from taskforge.synthesizer import (
     autonomous_discover_candidates,
+    autonomous_harden_tests_from_mutants,
     autonomous_synthesize_task,
     build_instruction_md,
     synthesize_patch,
@@ -212,6 +213,48 @@ def run_pipeline(
                 f"    • AST mutation:  [magenta]{mut_report.killed_mutants}/{mut_report.total_mutants} killed "
                 f"({mut_report.kill_rate:.1f}%)[/magenta]"
             )
+            if (
+                backend.is_live_llm
+                and mut_report.survived_mutants > 0
+                and mut_report.kill_rate < 85.0
+            ):
+                surviving_ops = [o.operator for o in mut_report.outcomes if not o.killed]
+                console.print(
+                    f"    • Closed-loop mutation hardening triggered for surviving fault classes: {sorted(set(surviving_ops))}"
+                )
+                try:
+                    import ast as _ast
+
+                    hardened_code = autonomous_harden_tests_from_mutants(
+                        artifact.instruction_md,
+                        artifact.feature_test_code,
+                        surviving_ops,
+                        backend,
+                    )
+                    if hardened_code != artifact.feature_test_code:
+                        h_tree = _ast.parse(hardened_code)
+                        h_f2p = [
+                            f"test_feature.py::{n.name}"
+                            for n in h_tree.body
+                            if isinstance(n, _ast.FunctionDef) and n.name.startswith("test_")
+                        ]
+                        if len(h_f2p) >= len(f2p):
+                            (task_dir / "tests" / "test_feature.py").write_text(
+                                hardened_code, encoding="utf-8"
+                            )
+                            (task_dir / "tests" / "fail_to_pass.json").write_text(
+                                json.dumps(h_f2p, indent=2) + "\n", encoding="utf-8"
+                            )
+                            f2p = h_f2p
+                            mut_report = run_mutation_testing(
+                                task_dir, profile, max_mutants=max_mutants
+                            )
+                            console.print(
+                                f"    • Post-hardening AST mutation: [magenta]{mut_report.killed_mutants}/"
+                                f"{mut_report.total_mutants} killed ({mut_report.kill_rate:.1f}%)[/magenta]"
+                            )
+                except Exception as exc:
+                    console.print(f"    • [yellow]Hardening pass skipped ({exc})[/yellow]")
 
         if run_probes:
             pr = run_adversarial_probes(task_dir, profile)

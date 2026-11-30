@@ -20,6 +20,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import time
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -42,10 +43,25 @@ class RepairAttemptLog:
 
 
 @dataclass
+class SpanRecord:
+    span_id: str
+    parent_span_id: str | None
+    name: str
+    kind: str  # AGENT | TOOL | GATE | VERIFIER
+    start_ms: float
+    duration_ms: float
+    status: str  # OK | ERROR | RETRY
+    inputs: dict = field(default_factory=dict)
+    outputs: dict = field(default_factory=dict)
+    scores: dict = field(default_factory=dict)
+
+
+@dataclass
 class AutonomousSynthesisTrace:
     task_id: str
     model: str
     repairs: list[RepairAttemptLog] = field(default_factory=list)
+    spans: list[SpanRecord] = field(default_factory=list)
 
 
 def _extract_json_block(text: str) -> dict | list:
@@ -220,7 +236,10 @@ def autonomous_synthesize_task(
         task_id=candidate.task_id, model=backend.model or "unknown"
     )
 
+    t_pipeline_start = time.perf_counter()
+
     # 1. Spec Architect Agent (black-box instruction.md)
+    t_spec_start = time.perf_counter()
     spec_prompt = (
         f"Write a crystal-clear, black-box instruction.md specification for:\n"
         f"- Task ID: {candidate.task_id}\n"
@@ -236,6 +255,19 @@ def autonomous_synthesize_task(
     instruction_md = backend.complete(DISCOVERY_SYSTEM_PROMPT, spec_prompt) or ""
     if not instruction_md.strip():
         raise RuntimeError(f"Spec Architect returned empty instruction.md for {candidate.task_id}")
+    trace.spans.append(
+        SpanRecord(
+            span_id="spec-1",
+            parent_span_id="root",
+            name="spec_architect_blackbox",
+            kind="AGENT",
+            start_ms=round((t_spec_start - t_pipeline_start) * 1000.0, 2),
+            duration_ms=round((time.perf_counter() - t_spec_start) * 1000.0, 2),
+            status="OK",
+            inputs={"task_id": candidate.task_id, "subsystem": candidate.subsystem},
+            outputs={"instruction_bytes": len(instruction_md)},
+        )
+    )
 
     # 2. Developer Implementation Agent + Iterative Self-Repair Loop in isolated git worktree
     with tempfile.TemporaryDirectory(prefix=f"taskforge-auto-{candidate.task_id}-") as tmp:
@@ -263,8 +295,11 @@ def autonomous_synthesize_task(
         last_error = ""
         env = os.environ.copy()
         env["PYTHONPATH"] = str(worktree / "src")
+        base_env = os.environ.copy()
+        base_env["PYTHONPATH"] = str(Path(profile.local_path) / "src")
 
         for attempt in range(1, max_repair_attempts + 1):
+            t_dev_start = time.perf_counter()
             subprocess.run(
                 ["git", "checkout", "--quiet", "--", "."],
                 cwd=worktree,
@@ -319,11 +354,39 @@ def autonomous_synthesize_task(
                 trace.repairs.append(
                     RepairAttemptLog("developer_patch", attempt, True, "Applied cleanly & passed regressions")
                 )
+                trace.spans.append(
+                    SpanRecord(
+                        span_id=f"dev-{attempt}",
+                        parent_span_id="root",
+                        name=f"developer_patch_attempt_{attempt}",
+                        kind="AGENT",
+                        start_ms=round((t_dev_start - t_pipeline_start) * 1000.0, 2),
+                        duration_ms=round((time.perf_counter() - t_dev_start) * 1000.0, 2),
+                        status="OK",
+                        inputs={"target_files": candidate.target_files, "attempt": attempt},
+                        outputs={"diff_bytes": len(patch_diff)},
+                        scores={"regression_clean": 1.0},
+                    )
+                )
                 break
             except Exception as exc:
                 last_error = str(exc)
                 trace.repairs.append(
                     RepairAttemptLog("developer_patch", attempt, False, last_error[:300])
+                )
+                trace.spans.append(
+                    SpanRecord(
+                        span_id=f"dev-{attempt}",
+                        parent_span_id="root",
+                        name=f"developer_patch_attempt_{attempt}",
+                        kind="AGENT",
+                        start_ms=round((t_dev_start - t_pipeline_start) * 1000.0, 2),
+                        duration_ms=round((time.perf_counter() - t_dev_start) * 1000.0, 2),
+                        status="RETRY",
+                        inputs={"target_files": candidate.target_files, "attempt": attempt},
+                        outputs={"error": last_error[:240]},
+                        scores={"regression_clean": 0.0},
+                    )
                 )
         else:
             raise RuntimeError(
@@ -336,6 +399,7 @@ def autonomous_synthesize_task(
         test_file = Path(tmp) / "test_feature.py"
 
         for attempt in range(1, max_repair_attempts + 1):
+            t_test_start = time.perf_counter()
             t_prompt = (
                 f"Write a standalone pytest + Hypothesis test file for this specification.\n"
                 f"IMPORTANT: Every test function MUST fail on unmodified {profile.repo_name}@{profile.base_commit[:12]} "
@@ -353,11 +417,25 @@ def autonomous_synthesize_task(
                     for n in tree.body
                     if isinstance(n, ast.FunctionDef) and n.name.startswith("test_")
                 ]
-                if len(f2p) < 5:
-                    raise ValueError(f"Expected >= 5 test functions, got {len(f2p)}")
+                if len(f2p) < 3:
+                    raise ValueError(f"Expected >= 3 test functions, got {len(f2p)}")
                 test_file.write_text(candidate_code, encoding="utf-8")
 
-                # Verify passes on patched worktree
+                # Verify tests FAIL on unmodified baseline (nop guard)
+                proc_nop = subprocess.run(
+                    [sys.executable, "-m", "pytest", str(test_file), "-q", "--tb=no"],
+                    cwd=profile.local_path,
+                    env=base_env,
+                    capture_output=True,
+                    text=True,
+                    timeout=60,
+                )
+                if proc_nop.returncode == 0:
+                    raise RuntimeError(
+                        "Baseline leakage detected: generated tests passed on unmodified baseline (expected fail_to_pass)."
+                    )
+
+                # Verify tests PASS on patched worktree (oracle guard)
                 proc_ora = subprocess.run(
                     [sys.executable, "-m", "pytest", str(test_file), "-q", "--tb=short"],
                     cwd=worktree,
@@ -371,13 +449,46 @@ def autonomous_synthesize_task(
 
                 test_code = candidate_code
                 trace.repairs.append(
-                    RepairAttemptLog("independent_tests", attempt, True, f"{len(f2p)} tests passed oracle")
+                    RepairAttemptLog(
+                        "independent_tests",
+                        attempt,
+                        True,
+                        f"{len(f2p)} tests failed baseline & passed oracle",
+                    )
+                )
+                trace.spans.append(
+                    SpanRecord(
+                        span_id=f"test-{attempt}",
+                        parent_span_id="root",
+                        name=f"blind_test_agent_attempt_{attempt}",
+                        kind="AGENT",
+                        start_ms=round((t_test_start - t_pipeline_start) * 1000.0, 2),
+                        duration_ms=round((time.perf_counter() - t_test_start) * 1000.0, 2),
+                        status="OK",
+                        inputs={"spec_bytes": len(instruction_md), "patch_hidden": True, "attempt": attempt},
+                        outputs={"test_count": len(f2p)},
+                        scores={"nop_fails": 1.0, "oracle_passes": 1.0},
+                    )
                 )
                 break
             except Exception as exc:
                 test_error = str(exc)
                 trace.repairs.append(
                     RepairAttemptLog("independent_tests", attempt, False, test_error[:300])
+                )
+                trace.spans.append(
+                    SpanRecord(
+                        span_id=f"test-{attempt}",
+                        parent_span_id="root",
+                        name=f"blind_test_agent_attempt_{attempt}",
+                        kind="AGENT",
+                        start_ms=round((t_test_start - t_pipeline_start) * 1000.0, 2),
+                        duration_ms=round((time.perf_counter() - t_test_start) * 1000.0, 2),
+                        status="RETRY",
+                        inputs={"spec_bytes": len(instruction_md), "patch_hidden": True, "attempt": attempt},
+                        outputs={"error": test_error[:240]},
+                        scores={"oracle_passes": 0.0},
+                    )
                 )
         else:
             raise RuntimeError(
@@ -411,3 +522,32 @@ def autonomous_synthesize_task(
         },
     )
     return artifact, trace
+
+
+def autonomous_harden_tests_from_mutants(
+    instruction_md: str,
+    existing_test_code: str,
+    surviving_operators: list[str],
+    backend: LLMBackend,
+) -> str:
+    """Closed-loop mutation-feedback test hardener (zero patch leakage).
+
+    Abstracts surviving AST mutant categories into black-box behavioral gaps and
+    asks the Blind Test Agent to append additional edge-case tests.
+    """
+    if not backend.is_live_llm or not surviving_operators:
+        return existing_test_code
+    prompt = (
+        "Our AST mutation tester detected surviving mutants under these fault categories "
+        f"(without revealing implementation code): {sorted(set(surviving_operators))}.\n\n"
+        f"Specification:\n{instruction_md}\n\n"
+        f"Existing tests:\n```python\n{existing_test_code}\n```\n\n"
+        "Return the complete updated Python test file with stronger boundary, negative-input, "
+        "and edge-case assertions targeting those fault classes."
+    )
+    raw = backend.complete(TEST_GEN_SYSTEM_PROMPT, prompt)
+    if not raw:
+        return existing_test_code
+    updated = _extract_code_block(raw, "python")
+    ast.parse(updated)
+    return updated

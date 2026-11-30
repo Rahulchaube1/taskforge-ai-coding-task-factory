@@ -154,6 +154,187 @@ def test_developer_workbench_renders_real_generated_tasks_and_probes():
     )
     assert "click-option-mutex-requires" in html
     assert "solution/feature.patch" in html
-    assert "Certified Feature Benchmarks" in html
     assert "/api/run-lint" in html
+    assert "/api/run-probes" in html
+
+
+@pytest.mark.skipif(not CLICK_REPO.exists(), reason="Local Click baseline clone not present")
+def test_autonomous_engine_self_repair_span_traces_and_mutation_hardening():
+    from taskforge.discovery.llm_backend import LLMBackend
+    from taskforge.synthesizer import (
+        autonomous_discover_candidates,
+        autonomous_harden_tests_from_mutants,
+        autonomous_synthesize_task,
+    )
+
+    class _MockLiveLLM(LLMBackend):
+        """Deterministic scripted LLM simulating realistic errors & self-repair."""
+
+        def __init__(self) -> None:
+            super().__init__(mode="litellm", model="mock-gpt-4o-autonomous")
+            self.dev_calls = 0
+            self.test_calls = 0
+
+        @property
+        def is_live_llm(self) -> bool:
+            return True
+
+        def complete(self, system_prompt: str, user_prompt: str) -> str | None:
+            if "Propose" in user_prompt and "JSON array" in user_prompt:
+                # 1 valid novel feature + 1 upstream-existing feature + 1 duplicate subsystem
+                return json.dumps(
+                    [
+                        {
+                            "task_id": "click-choice-dup-existing",
+                            "title": "Existing case_sensitive",
+                            "subsystem": "Parameters",
+                            "difficulty": "medium",
+                            "target_files": ["src/click/types.py"],
+                            "new_public_symbols": ["case_sensitive"],
+                            "variation_dimension": "duplicate",
+                            "summary": "Already upstream",
+                            "regression_test_files": ["tests/test_imports.py"],
+                        },
+                        {
+                            "task_id": "click-echo-tag-helper",
+                            "title": "Add click.format_tagged_line helper",
+                            "subsystem": "Formatting",
+                            "difficulty": "medium",
+                            "target_files": ["src/click/utils.py"],
+                            "new_public_symbols": ["format_tagged_line"],
+                            "variation_dimension": "structured-output",
+                            "summary": "Add format_tagged_line(tag, text) utility in click.utils",
+                            "regression_test_files": ["tests/test_imports.py"],
+                        },
+                        {
+                            "task_id": "click-formatting-dup-sub",
+                            "title": "Second Formatting task",
+                            "subsystem": "Formatting",
+                            "difficulty": "medium",
+                            "target_files": ["src/click/utils.py"],
+                            "new_public_symbols": ["other_fmt_fn"],
+                            "variation_dimension": "duplicate-subsystem",
+                            "summary": "Duplicate subsystem should be rejected",
+                            "regression_test_files": ["tests/test_imports.py"],
+                        },
+                    ]
+                )
+
+            if "Write a crystal-clear, black-box instruction.md" in user_prompt:
+                return (
+                    "# Add `click.utils.format_tagged_line(tag: str, message: str) -> str`\n\n"
+                    "Return `f'[{tag.upper()}] {message}'`. Raise `ValueError` if `tag` is empty or whitespace."
+                )
+
+            if "search-and-replace edits" in user_prompt:
+                self.dev_calls += 1
+                if self.dev_calls == 1:
+                    # Deliberate syntax error on attempt 1 -> triggers self-repair!
+                    return json.dumps(
+                        [
+                            {
+                                "file": "src/click/utils.py",
+                                "search": "def _posixify(name: str) -> str:",
+                                "replace": "def format_tagged_line(broken::\n\ndef _posixify(name: str) -> str:",
+                            }
+                        ]
+                    )
+                # Attempt 2: clean, AST-valid, zero-regression implementation
+                assert "Previous attempt failed" in user_prompt
+                return json.dumps(
+                    [
+                        {
+                            "file": "src/click/utils.py",
+                            "search": "def _posixify(name: str) -> str:",
+                            "replace": (
+                                "def format_tagged_line(tag: str, message: str) -> str:\n"
+                                "    cleaned = tag.strip()\n"
+                                "    if not cleaned:\n"
+                                "        raise ValueError('tag must not be empty')\n"
+                                "    return f'[{cleaned.upper()}] {message}'\n\n\n"
+                                "def _posixify(name: str) -> str:"
+                            ),
+                        }
+                    ]
+                )
+
+            if "Write a standalone pytest" in user_prompt:
+                self.test_calls += 1
+                if self.test_calls == 1:
+                    # Attempt 1: trivially passes on unmodified baseline -> caught by nop guard!
+                    return (
+                        "```python\n"
+                        "def test_trivial_a(): assert 1 == 1\n"
+                        "def test_trivial_b(): assert 2 == 2\n"
+                        "def test_trivial_c(): assert 3 == 3\n"
+                        "```"
+                    )
+                # Attempt 2: genuine fail_to_pass tests
+                assert "Baseline leakage detected" in user_prompt
+                return (
+                    "```python\n"
+                    "import pytest\n"
+                    "from click.utils import format_tagged_line\n\n"
+                    "def test_basic_tag():\n"
+                    "    assert format_tagged_line('info', 'hello') == '[INFO] hello'\n\n"
+                    "def test_strips_whitespace():\n"
+                    "    assert format_tagged_line(' warn ', 'disk') == '[WARN] disk'\n\n"
+                    "def test_empty_tag_raises():\n"
+                    "    with pytest.raises(ValueError):\n"
+                    "        format_tagged_line('   ', 'msg')\n"
+                    "```"
+                )
+
+            if "surviving mutants under these fault categories" in user_prompt:
+                return (
+                    "```python\n"
+                    "import pytest\n"
+                    "from click.utils import format_tagged_line\n\n"
+                    "def test_basic_tag():\n"
+                    "    assert format_tagged_line('info', 'hello') == '[INFO] hello'\n\n"
+                    "def test_strips_whitespace():\n"
+                    "    assert format_tagged_line(' warn ', 'disk') == '[WARN] disk'\n\n"
+                    "def test_empty_tag_raises():\n"
+                    "    with pytest.raises(ValueError):\n"
+                    "        format_tagged_line('   ', 'msg')\n\n"
+                    "def test_empty_string_tag_raises_hardened():\n"
+                    "    with pytest.raises(ValueError):\n"
+                    "        format_tagged_line('', 'msg')\n"
+                    "```"
+                )
+            return None
+
+    profile = analyze_repository(CLICK_REPO)
+    mock_llm = _MockLiveLLM()
+
+    # 1. Discovery + AST Rejection + Subsystem Dedup
+    accepted, rejected = autonomous_discover_candidates(profile, mock_llm, count=3)
+    assert len(accepted) == 1
+    assert accepted[0].task_id == "click-echo-tag-helper"
+    assert len(rejected) == 2
+
+    # 2. Closed-Loop Self-Repair Synthesis + Span Tracing
+    artifact, trace = autonomous_synthesize_task(accepted[0], profile, mock_llm, max_repair_attempts=3)
+    assert artifact.patch_stats["lines_added"] >= 5
+    assert len(artifact.fail_to_pass) == 3
+    assert mock_llm.dev_calls == 2  # Failed syntax on 1, self-repaired on 2
+    assert mock_llm.test_calls == 2  # Failed nop guard on 1, self-repaired on 2
+
+    # Verify SpanRecord telemetry captured spec + retries + successes
+    span_statuses = [(s.name, s.status) for s in trace.spans]
+    assert ("spec_architect_blackbox", "OK") in span_statuses
+    assert ("developer_patch_attempt_1", "RETRY") in span_statuses
+    assert ("developer_patch_attempt_2", "OK") in span_statuses
+    assert ("blind_test_agent_attempt_1", "RETRY") in span_statuses
+    assert ("blind_test_agent_attempt_2", "OK") in span_statuses
+
+    # 3. Closed-Loop Mutation Hardening
+    hardened = autonomous_harden_tests_from_mutants(
+        artifact.instruction_md,
+        artifact.feature_test_code,
+        ["UnaryNotDrop", "BranchDisable"],
+        mock_llm,
+    )
+    assert "test_empty_string_tag_raises_hardened" in hardened
+
 

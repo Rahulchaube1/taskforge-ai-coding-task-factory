@@ -154,6 +154,6 @@ def test_developer_workbench_renders_real_generated_tasks_and_probes():
     )
     assert "click-option-mutex-requires" in html
     assert "solution/feature.patch" in html
-    assert "Sabotage Probe" in html
-    assert "Partial Credit Probe" in html
+    assert "Certified Feature Benchmarks" in html
+    assert "/api/run-lint" in html
 

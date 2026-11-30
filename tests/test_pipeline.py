@@ -118,3 +118,42 @@ def test_patch_added_lines_parser():
     )
     added = _parse_patch_added_lines(sample_patch)
     assert added == {"src/click/foo.py": {11, 12}}
+
+
+def test_autonomous_engine_json_extraction_and_ast_edit_guard(tmp_path):
+    from taskforge.synthesizer.autonomous_engine import (
+        _apply_search_replace_edits,
+        _extract_json_block,
+    )
+
+    fenced = 'Here is the plan:\n```json\n[{"file": "a.py", "search": "x = 1", "replace": "x = 2"}]\n```'
+    parsed = _extract_json_block(fenced)
+    assert isinstance(parsed, list) and parsed[0]["replace"] == "x = 2"
+
+    sample = tmp_path / "a.py"
+    sample.write_text("x = 1\n", encoding="utf-8")
+    modified = _apply_search_replace_edits(tmp_path, parsed)
+    assert modified == ["a.py"]
+    assert sample.read_text(encoding="utf-8") == "x = 2\n"
+
+    # Syntax-invalid edit must be rejected by AST check before writing
+    with pytest.raises(SyntaxError):
+        _apply_search_replace_edits(
+            tmp_path, [{"file": "a.py", "search": "x = 2", "replace": "def broken(:"}]
+        )
+
+
+def test_developer_workbench_renders_real_generated_tasks_and_probes():
+    from taskforge.web import build_workbench_html
+
+    repo_root = Path(__file__).resolve().parent.parent
+    html = build_workbench_html(
+        repo_root / "generated_tasks",
+        repo_root / "validation_evidence",
+        for_artifact_embed=False,
+    )
+    assert "click-option-mutex-requires" in html
+    assert "solution/feature.patch" in html
+    assert "Sabotage Probe" in html
+    assert "Partial Credit Probe" in html
+

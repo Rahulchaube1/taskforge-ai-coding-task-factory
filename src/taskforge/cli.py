@@ -21,16 +21,20 @@ from taskforge.models import (
 from taskforge.packager import package_harbor_task
 from taskforge.reporting import write_evidence_bundle
 from taskforge.synthesizer import (
+    autonomous_discover_candidates,
+    autonomous_synthesize_task,
     build_instruction_md,
     synthesize_patch,
     synthesize_tests,
 )
 from taskforge.verifier import (
     evaluate_quality_gate,
+    run_adversarial_probes,
     run_harbor_lint,
     run_harbor_trial,
     run_mutation_testing,
 )
+from taskforge.web import build_workbench_html, serve_workbench
 
 console = Console()
 
@@ -89,12 +93,13 @@ def run_pipeline(
     backend_mode: str = "auto",
     run_docker_validation: bool = True,
     run_mutation: bool = True,
+    run_probes: bool = False,
     only_tasks: list[str] | None = None,
 ) -> PipelineRunSummary:
     """Run the full 6-stage TaskForge AI pipeline end-to-end."""
     console.print(
         Panel.fit(
-            "[bold cyan]TaskForge AI[/bold cyan] — Automated Coding Task Factory (Harbor v0.25.x)",
+            "[bold cyan]TaskForge AI[/bold cyan] — 100% Original Autonomous Coding Task Factory (Harbor v0.25.x)",
             border_style="cyan",
         )
     )
@@ -113,7 +118,13 @@ def run_pipeline(
     console.print(
         f"[bold]Stage 2/6:[/bold] Discovering novel features (backend=[magenta]{backend.mode}[/magenta])..."
     )
-    accepted, rejected = discover_features(profile, max_tasks=max_tasks, backend=backend)
+    if backend.is_live_llm:
+        accepted, rejected = autonomous_discover_candidates(
+            profile, backend, count=max_tasks
+        )
+    else:
+        accepted, rejected = discover_features(profile, max_tasks=max_tasks, backend=backend)
+
     if only_tasks:
         wanted = set(only_tasks)
         accepted = [c for c in accepted if c.task_id in wanted]
@@ -128,25 +139,34 @@ def run_pipeline(
     output_dir.mkdir(parents=True, exist_ok=True)
     jobs_dir = evidence_dir / "harbor_jobs"
     certificates: list[TaskCertificate] = []
+    probe_results: list[dict] = []
 
     for idx, cand in enumerate(accepted, start=1):
         console.print(
             f"\n[bold cyan][{idx}/{len(accepted)}] Processing {cand.task_id}[/bold cyan] ({cand.subsystem})"
         )
         console.print("  [bold]Stage 3/6:[/bold] Synthesizing black-box spec, reference patch, and independent tests...")
-        instr_md = build_instruction_md(cand, profile)
-        patch_diff, patch_stats = synthesize_patch(cand, profile, backend=backend)
-        test_code, f2p, p2p = synthesize_tests(cand, profile, backend=backend)
-
-        artifact = SynthesizedArtifact(
-            candidate=cand,
-            instruction_md=instr_md,
-            patch_diff=patch_diff,
-            feature_test_code=test_code,
-            fail_to_pass=f2p,
-            pass_to_pass=p2p,
-            patch_stats=patch_stats,
-        )
+        if backend.is_live_llm:
+            artifact, trace = autonomous_synthesize_task(cand, profile, backend)
+            patch_stats = artifact.patch_stats
+            f2p = artifact.fail_to_pass
+            p2p = artifact.pass_to_pass
+            console.print(
+                f"    ✓ Autonomous LLM synthesis succeeded ({len(trace.repairs)} closed-loop repair steps)"
+            )
+        else:
+            instr_md = build_instruction_md(cand, profile)
+            patch_diff, patch_stats = synthesize_patch(cand, profile, backend=backend)
+            test_code, f2p, p2p = synthesize_tests(cand, profile, backend=backend)
+            artifact = SynthesizedArtifact(
+                candidate=cand,
+                instruction_md=instr_md,
+                patch_diff=patch_diff,
+                feature_test_code=test_code,
+                fail_to_pass=f2p,
+                pass_to_pass=p2p,
+                patch_stats=patch_stats,
+            )
 
         console.print("  [bold]Stage 4/6:[/bold] Packaging Harbor v0.25.x task bundle...")
         task_dir = package_harbor_task(artifact, profile, output_dir)
@@ -193,6 +213,14 @@ def run_pipeline(
                 f"({mut_report.kill_rate:.1f}%)[/magenta]"
             )
 
+        if run_probes:
+            pr = run_adversarial_probes(task_dir, profile)
+            probe_results.append(pr.model_dump())
+            console.print(
+                f"    • 5-Way Probes:  sabotage={pr.sabotage_reward} ({pr.sabotage_probe_passed}) | "
+                f"partial={pr.partial_reward} ({pr.partial_probe_passed})"
+            )
+
         qgate = evaluate_quality_gate(
             task_dir,
             upstream_non_existent=not cand.upstream_exists,
@@ -226,8 +254,8 @@ def run_pipeline(
             )
         )
 
-    # Stage 6: Evidence Bundle & Dashboard
-    console.print("\n[bold]Stage 6/6:[/bold] Generating certification bundle & interactive dashboard...")
+    # Stage 6: Evidence Bundle & Studio Developer Workbench
+    console.print("\n[bold]Stage 6/6:[/bold] Generating certification bundle & Developer Workbench...")
     final_certs = certificates
     existing_summary_path = evidence_dir / "summary.json"
     if only_tasks and existing_summary_path.exists():
@@ -248,6 +276,11 @@ def run_pipeline(
         except Exception:
             final_certs = certificates
 
+    if probe_results:
+        (evidence_dir / "adversarial_probes.json").write_text(
+            json.dumps(probe_results, indent=2) + "\n", encoding="utf-8"
+        )
+
     summary = PipelineRunSummary(
         repo_profile=profile,
         certificates=final_certs,
@@ -255,6 +288,9 @@ def run_pipeline(
         metrics=_compute_metrics(final_certs),
     )
     outputs = write_evidence_bundle(summary, evidence_dir)
+    # Upgrade dashboard.html with the full Developer Workbench (real code/diffs/AST graph/probes)
+    wb_html = build_workbench_html(output_dir, evidence_dir, for_artifact_embed=False)
+    outputs["dashboard_html"].write_text(wb_html, encoding="utf-8")
     for k, path in outputs.items():
         console.print(f"  ✓ Wrote {k}: [cyan]{path}[/cyan]")
 
@@ -273,11 +309,7 @@ def run_pipeline(
         lint_s = "[green]OK[/green]" if (qg and qg.harbor_lint_clean) else "[red]ERR[/red]"
         nop_s = f"{c.nop_trial.reward:.2f}" if (c.nop_trial and c.nop_trial.reward is not None) else "-"
         ora_s = f"{c.oracle_trial.reward:.2f}" if (c.oracle_trial and c.oracle_trial.reward is not None) else "-"
-        mut_s = (
-            f"{c.mutation_report.kill_rate:.1f}%"
-            if c.mutation_report
-            else "-"
-        )
+        mut_s = f"{c.mutation_report.kill_rate:.1f}%" if c.mutation_report else "-"
         stat_s = "[bold green]CERTIFIED[/bold green]" if (qg and qg.passed) else "[bold red]FAIL[/bold red]"
         table.add_row(c.task_id, c.subsystem, lint_s, nop_s, ora_s, mut_s, stat_s)
 
@@ -288,7 +320,7 @@ def run_pipeline(
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         prog="taskforge",
-        description="TaskForge AI — Automated Feature-Development Coding Task Factory (Harbor v0.25.x)",
+        description="TaskForge AI — 100% Original Autonomous Coding Task Factory (Harbor v0.25.x)",
     )
     sub = parser.add_subparsers(dest="command", required=True)
 
@@ -307,7 +339,19 @@ def main(argv: list[str] | None = None) -> int:
     p_run.add_argument("--backend", choices=["auto", "ast-deterministic", "litellm"], default="auto")
     p_run.add_argument("--skip-docker", action="store_true")
     p_run.add_argument("--skip-mutation", action="store_true")
+    p_run.add_argument("--with-probes", action="store_true", help="Also run 5-way Sabotage & Partial-Credit proofs")
     p_run.add_argument("--only", nargs="*", default=None)
+
+    p_probe = sub.add_parser("probe", help="Run 5-way Regression-Sabotage & Partial-Credit verifier probes")
+    p_probe.add_argument("--repo", required=True, type=Path)
+    p_probe.add_argument("--tasks-dir", type=Path, default=Path("generated_tasks"))
+    p_probe.add_argument("--evidence-dir", type=Path, default=Path("validation_evidence"))
+
+    p_ui = sub.add_parser("ui", help="Launch live Developer Workbench web app locally")
+    p_ui.add_argument("--tasks-dir", type=Path, default=Path("generated_tasks"))
+    p_ui.add_argument("--evidence-dir", type=Path, default=Path("validation_evidence"))
+    p_ui.add_argument("--host", default="127.0.0.1")
+    p_ui.add_argument("--port", type=int, default=8765)
 
     args = parser.parse_args(argv)
 
@@ -321,6 +365,27 @@ def main(argv: list[str] | None = None) -> int:
             print(payload)
         return 0
 
+    if args.command == "probe":
+        profile = analyze_repository(args.repo)
+        results = []
+        for task_dir in sorted(args.tasks_dir.iterdir()):
+            if not task_dir.is_dir():
+                continue
+            r = run_adversarial_probes(task_dir, profile)
+            results.append(r.model_dump())
+            console.print(
+                f"  • [cyan]{r.task_id}[/cyan]: sabotage={r.sabotage_reward} ({r.sabotage_probe_passed}) | "
+                f"partial={r.partial_reward} ({r.partial_probe_passed})"
+            )
+        out_path = args.evidence_dir / "adversarial_probes.json"
+        out_path.write_text(json.dumps(results, indent=2) + "\n", encoding="utf-8")
+        console.print(f"✓ Saved 5-way probe results to {out_path}")
+        return 0 if all(r["sabotage_probe_passed"] and r["partial_probe_passed"] for r in results) else 1
+
+    if args.command == "ui":
+        serve_workbench(args.tasks_dir, args.evidence_dir, host=args.host, port=args.port)
+        return 0
+
     if args.command == "run-all":
         summary = run_pipeline(
             repo_path=args.repo,
@@ -332,6 +397,7 @@ def main(argv: list[str] | None = None) -> int:
             backend_mode=args.backend,
             run_docker_validation=not args.skip_docker,
             run_mutation=not args.skip_mutation,
+            run_probes=args.with_probes,
             only_tasks=args.only,
         )
         if not args.skip_docker and not args.skip_mutation:

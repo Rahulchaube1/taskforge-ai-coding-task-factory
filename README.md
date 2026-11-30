@@ -6,24 +6,21 @@
 
 ---
 
-## Certified Track 1 Validation Matrix
+## 5-Way Empirical Certification Matrix
 
-All 6 tasks were automatically generated, packaged, linted (`harbor lint`), executed inside isolated Harbor v0.25.0 Docker containers (`nop` and `oracle` passes), and adversarially validated via our diff-scoped Python AST mutation testing engine:
+All 6 tasks were generated, packaged, linted (`harbor lint`), executed inside isolated Harbor `v0.25.0` Docker containers (`nop` and `oracle`), probed adversarially (**Regression-Sabotage** & **Partial-Credit Fractional Reward**), and attacked by our **100% original Diff-Scoped Python AST Mutation Engine** (zero dependency on SWE-smith or Mutmut):
 
-| # | Task ID | Click Subsystem | Difficulty | F2P Tests | P2P Regressions | `harbor lint` | `nop` Reward | `oracle` Reward | AST Mutation Kill Rate | Status |
-|---:|---|---|---|---:|---:|:---:|---:|---:|---:|:---:|
-| 1 | `click-option-mutex-requires` | Parameter Validation & Help Metadata | Hard | 13 | 907 passed | CLEAN | `0.00` | `1.00` | **91.7%** (11/12) | **CERTIFIED** |
-| 2 | `click-param-type-duration` | Type System & Shell Completion | Hard | 12 | 773 passed | CLEAN | `0.00` | `1.00` | **100.0%** (12/12) | **CERTIFIED** |
-| 3 | `click-group-command-aliases` | Group Command Routing & Completion | Hard | 11 | 228 passed | CLEAN | `0.00` | `1.00` | **87.5%** (14/16) | **CERTIFIED** |
-| 4 | `click-config-file-default-map` | Context Lifecycle & Config Precedence | Hard | 8 | 857 passed | CLEAN | `0.00` | `1.00` | **100.0%** (15/15) | **CERTIFIED** |
-| 5 | `click-command-cli-schema-export` | CLI Introspection & Schema Serialization | Hard | 6 | 935 passed | CLEAN | `0.00` | `1.00` | **100.0%** (15/15) | **CERTIFIED** |
-| 6 | `click-testing-runner-assertions` | Testing Harness & Stream Assertions | Medium | 7 | 154 passed | CLEAN | `0.00` | `1.00` | **100.0%** (16/16) | **CERTIFIED** |
+| # | Task ID | Click Subsystem | Patch | F2P / P2P | `harbor lint` | `nop` | `oracle` | Sabotage Probe | Partial Probe | AST Mutation Kill |
+|---:|---|---|---|---:|:---:|---:|---:|---:|---:|---:|
+| 1 | `click-option-mutex-requires` | Parameter Validation & Help | `+129/-0` | `13 / 907` | CLEAN | `0.00` | `1.00` | `0.00` (PASS) | `0.462` (6/13) | **91.7%** (11/12) |
+| 2 | `click-param-type-duration` | Type System & Completion | `+265/-0` | `12 / 773` | CLEAN | `0.00` | `1.00` | `0.00` (PASS) | `0.917` (11/12) | **100.0%** (12/12) |
+| 3 | `click-group-command-aliases` | Group Routing & Completion | `+148/-13` | `11 / 228` | CLEAN | `0.00` | `1.00` | `0.00` (PASS) | `0.909` (10/11) | **87.5%** (14/16) |
+| 4 | `click-config-file-default-map` | Context & Config Precedence | `+177/-0` | `8 / 857` | CLEAN | `0.00` | `1.00` | `0.00` (PASS) | `0.875` (7/8) | **100.0%** (15/15) |
+| 5 | `click-command-cli-schema-export` | Introspection & JSON Schema | `+252/-0` | `6 / 935` | CLEAN | `0.00` | `1.00` | `0.00` (PASS) | `0.833` (5/6) | **100.0%** (15/15) |
+| 6 | `click-testing-runner-assertions` | Testing Harness & Assertions | `+160/-0` | `7 / 154` | CLEAN | `0.00` | `1.00` | `0.00` (PASS) | `0.714` (5/7) | **100.0%** (16/16) |
 
-- **Tasks Certified:** `6 / 6` (exceeds Track 1's 5-task variation requirement across 6 orthogonal subsystems)
-- **Harbor v0.25.0 Lint:** `100% CLEAN` (0 errors, 0 warnings across all default Harbor rules)
-- **Baseline (`nop`) / Reference (`oracle`) Matrix:** `100%` (`nop = 0.00`, `oracle = 1.00`, `0 / 3,854` regression failures)
-- **Empirical Mutation Kill Rate:** **96.5% mean** (`83 / 86` injected AST mutants killed)
-- **Auto-Rejected Candidates:** `2` (1 caught by AST upstream non-existence check; 1 caught by subsystem variation diversity gate)
+- **100% Original Core Engine (Zero External Task-Gen Frameworks):** Built from scratch without SWE-smith or Mutmut — custom Python AST analyzer, custom multi-agent autonomous self-repair loop (`src/taskforge/synthesizer/autonomous_engine.py`), custom diff-scoped AST mutation engine (`mutation_engine.py`), custom 5-way adversarial verifier probes (`adversarial_probe.py`), and custom IDE-style Developer Workbench (`taskforge ui`).
+- **5-Way Verifier Proof:** Every task proves (1) `harbor lint` = CLEAN, (2) `nop` = `0.00`, (3) `oracle` = `1.00`, (4) **Regression-Sabotage** (injecting forbidden top-level `import json` violates `test_light_imports` and forces reward to `0.00` even with 100% F2P passes), and (5) **Partial-Implementation Fractional Credit** (`0 < r < 1`) + **96.5% (83/86) AST Mutation Kill Rate**.
 
 ---
 
@@ -31,21 +28,21 @@ All 6 tasks were automatically generated, packaged, linted (`harbor lint`), exec
 
 ```mermaid
 flowchart TB
-    Repo["pallets/click @ cf19179e8e2f"] --> S1["Stage 1: AST & Dependency Graph Analyzer"]
+    Repo["pallets/click @ cf19179e8e2f"] --> S1["Stage 1: AST & Import-Guard Analyzer"]
     S1 --> S2["Stage 2: Novelty & Subsystem Diversity Discovery"]
     S2 -- "Upstream Exists / Duplicate Subsystem" --> Rej["Rejection Audit Log"]
-    S2 -- "6 Novel Candidates" --> S3["Stage 3: Spec, Patch & Independent Hypothesis Test Synthesizers"]
+    S2 -- "6 Novel Candidates" --> S3["Stage 3: Autonomous Self-Repair / Deterministic Spec, Patch & Blind Hypothesis Test Engine"]
     S3 --> S4["Stage 4: Harbor v0.25.x Separate-Verifier Task Packager"]
-    S4 --> S5["Stage 5: Harbor Lint + Docker nop/oracle + Diff-Scoped AST Mutation Engine"]
-    S5 --> S6["Stage 6: Certification Bundle + Interactive HTML Dashboard"]
+    S4 --> S5["Stage 5: Harbor Lint + Docker nop/oracle + 5-Way Probes + Diff-Scoped AST Mutation"]
+    S5 --> S6["Stage 6: Certification Bundle + Live Developer Workbench (taskforge ui)"]
 ```
 
 ### Differentiators
-1. **Tamper-Proof Separate Verifier Sandboxes (`verifier.environment_mode = "separate"`):** Only `/app/src` is handed off as an artifact from the agent container to the dedicated verifier container (`tests/Dockerfile`). Evaluated AI agents cannot inspect feature tests or modify Click's regression suite in `/app/tests`.
-2. **Codebase-Aware Constraint Enforcement:** Stage 1 statically parses Click's `tests/test_imports.py` (`ALLOWED_IMPORTS`) and `tests/test_info_dict.py` so every generated feature enforces real-world codebase invariants (lazy stdlib imports & exact backward compatibility).
-3. **Exact Track 1 Reward Formula:** `tests/run_verifier.py` implements SWE-bench-style `fail_to_pass.json` + `pass_to_pass.json` accounting: `0.0` if any regression test fails, `1.0` if all feature + regression tests pass, or `passed_feature / total_feature` partial credit otherwise.
-4. **Diff-Scoped AST Mutation Testing:** Injects syntax-valid AST bugs (`CompareOpFlip`, `BoolOpFlip`, `UnaryNotDrop`, `BinOpFlip`, `BranchDisable`, `BoolReturnFlip`, `ReturnNone`) strictly into patched lines to prove independent tests detect broken implementations.
-5. **Deterministic Reproducibility + Pluggable Live LLM Support:** Defaults to `ast-deterministic` for 100% reproducible offline judge execution, while supporting live LLM backends (`--backend litellm` with `TASKFORGE_LLM_MODEL` and `OPENAI_API_KEY` / `ANTHROPIC_API_KEY`).
+1. **100% Original Closed-Loop Autonomous Engine (`--backend litellm` + `--backend ast-deterministic`):** Live multi-agent protocol (Discovery Agent -> Spec Architect -> Developer Agent with 3x `git apply` + `pytest` self-repair -> Blind Independent Test Agent never shown the patch), paired with an offline deterministic mode for zero-flakiness judge reproduction.
+2. **Tamper-Proof Separate Verifier Sandboxes (`verifier.environment_mode = "separate"`):** Only `/app/src` is handed off as an artifact from the agent container to the dedicated verifier container (`tests/Dockerfile`). Evaluated AI agents cannot inspect feature tests or modify Click's regression suite in `/app/tests`.
+3. **5-Way Adversarial Verifier Certification:** Beyond `nop`/`oracle`, `taskforge probe` empirically verifies both **Regression-Sabotage** (`reward == 0.0` when `test_light_imports` fails) and **Partial-Credit Fractional Rewards** (`0.0 < reward < 1.0`).
+4. **Diff-Scoped Python AST Mutation Engine:** Injects 7 classes of syntax-valid AST bugs strictly into patched lines — zero Mutmut dependency — achieving **96.5% (83/86)** empirical kill rate.
+5. **Studio Developer Workbench (`taskforge ui`):** Built-in web IDE displaying the 5-way matrix, all 60 real Harbor package files with line-numbered unified git diffs, interactive Click 8.5.1 AST dependency graph SVG, and filterable 86-mutant kill explorer.
 
 ---
 
@@ -103,12 +100,21 @@ taskforge analyze --repo /path/to/click
 # 2. Run the full 6-stage factory (generates tasks + Harbor Docker nop/oracle + AST mutation)
 taskforge run-all --repo /path/to/click --output-dir ./generated_tasks --evidence-dir ./validation_evidence
 
-# 3. Validate any single generated task directly with Harbor v0.25.x CLI
+# 3. Run 5-way adversarial verifier probes (Regression-Sabotage + Partial-Credit proofs)
+taskforge probe --repo /path/to/click --tasks-dir ./generated_tasks --evidence-dir ./validation_evidence
+
+# 4. Launch the live Developer Workbench web app (Code/Diff IDE + Click AST Graph + 86-Mutant Explorer)
+taskforge ui --tasks-dir ./generated_tasks --evidence-dir ./validation_evidence --port 8765
+
+# 5. Live Autonomous LLM Synthesis Mode (requires ANTHROPIC_API_KEY / OPENAI_API_KEY + TASKFORGE_LLM_MODEL)
+# TASKFORGE_LLM_MODEL=claude-3-5-sonnet-latest taskforge run-all --repo /path/to/click --backend litellm
+
+# 6. Validate any single generated task directly with Harbor v0.25.x CLI
 harbor lint generated_tasks/click-option-mutex-requires
 harbor run -p generated_tasks/click-option-mutex-requires -a nop -k 1 -o /tmp/out --no-delete -y
 harbor run -p generated_tasks/click-option-mutex-requires -a oracle -k 1 -o /tmp/out --no-delete -y
 
-# 4. Run pipeline unit tests
+# 7. Run pipeline unit tests
 pytest tests/
 ```
 

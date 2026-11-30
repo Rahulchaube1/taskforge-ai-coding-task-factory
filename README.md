@@ -24,6 +24,18 @@ All 6 tasks were generated, packaged, linted (`harbor lint`), executed inside is
 
 ---
 
+## Live AI Benchmark Engineering Workbench (`taskforge ui`)
+
+| GitHub PR Split Diff & 5-Way Checks | Stryker Inline AST Mutation Inspector |
+|---|---|
+| ![PR Split Diff](docs/screenshots/wb_pr_split.png) | ![Stryker Inline Mutation](docs/screenshots/wb_stryker_inline.png) |
+
+| Langfuse Real-Timing Trace Waterfall | OpenHands SSE Console & Click 8.5.1 AST Graph |
+|---|---|
+| ![Langfuse Trace Waterfall](docs/screenshots/wb_traces_waterfall.png) | ![AST Dependency Graph](docs/screenshots/wb_ast_flow.png) |
+
+---
+
 ## System Architecture
 
 ```mermaid
